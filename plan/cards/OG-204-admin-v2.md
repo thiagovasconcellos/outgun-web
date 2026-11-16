@@ -4,10 +4,10 @@
 |---|---|
 | Épico | E8 |
 | Tipo | Feature |
-| Prioridade | Could |
+| Prioridade | Won't (v2) |
 | Estimativa | 3 pts |
 | Sprint | — |
-| Status | Backlog |
+| Status | Cancelado |
 | Dependências | [OG-200](OG-200-design-system-v2.md) |
 | Regras de negócio | RN-UI-01 |
 | Skills | `outgun-card-workflow` |
@@ -28,4 +28,4 @@ Como moderador, quero o painel no mesmo visual novo, com tabelas legíveis.
 - Pode ficar com o visual antigo enquanto só a equipe usa.
 
 ## Notas de implementação
-(preenchido durante a execução)
+- Cancelado pelo PO (D-100, 2026-11-16): o painel segue no visual atual, usado só pela equipe.

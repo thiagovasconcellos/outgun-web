@@ -4,10 +4,10 @@
 |---|---|
 | Épico | E11 |
 | Tipo | Feature |
-| Prioridade | Could |
+| Prioridade | Won't (v2) |
 | Estimativa | 5 pts |
 | Sprint | — |
-| Status | Backlog |
+| Status | Cancelado |
 | Dependências | OG-375 |
 | Regras de negócio | D-74 |
 | Skills | `outgun-card-workflow` |
@@ -31,4 +31,4 @@ Como dono de uma sala privada, quero poder escolher um servidor a 20 Hz, para ex
 - [ ] Opção ausente no Ranqueado e no Casual público.
 
 ## Notas de implementação
-(preenchido durante a execução)
+- Cancelado pelo PO (D-100, 2026-11-16): a sim segue a 10 Hz (D-74) e mexer no passo fracionário não tem demanda.

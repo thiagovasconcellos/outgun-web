@@ -720,7 +720,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-201](cards/OG-201-menu-principal-v2.md) | Novo menu principal e moldura das telas | E8 | 5 | Must | S13 | OG-200 | Concluído |
 | [OG-202](cards/OG-202-opcoes-conta-v2.md) | Opções, controles e conta no novo visual | E8 | 5 | Must | S13 | OG-200 | Concluído |
 | [OG-203](cards/OG-203-telas-restantes-v2.md) | Salas, replays, ajuda, créditos, legais e feedback no novo visual | E8 | 5 | Must | S14 | OG-201 | Concluído |
-| [OG-204](cards/OG-204-admin-v2.md) | Painel admin e moderação no novo visual | E8 | 3 | Could | — | OG-200 | Backlog |
+| [OG-204](cards/OG-204-admin-v2.md) | Painel admin e moderação no novo visual | E8 | 3 | Won't (v2) | — | OG-200 | Cancelado |
 | [OG-206](cards/OG-206-cla-no-hud.md) | Clã do jogador no HUD da partida, em todos os modos | E8 | 3 | Should | S18 | OG-265, OG-270 | Concluído |
 | [OG-205](cards/OG-205-fonte-unica-jogo.md) | Fonte única dentro da partida (HUD, chat, placar e overlays) | E8 | 5 | Won't (v2) | — | OG-200 | Cancelado |
 | [OG-207](cards/OG-207-titulo-do-mapa-nas-telas.md) | Título do mapa (e não o nome do arquivo) em todas as telas | E8 | 2 | Must | S18 | — | Concluído |
@@ -852,7 +852,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-364](cards/OG-364-quem-matou-quem.md) | Quem matou quem: abates por vítima no relatório e no perfil | E9 | 2 | Could | S38 | OG-362 | Concluído |
 | [OG-355](cards/OG-355-contadores-dano-zona-defesa.md) | Contadores novos: dano efetivo, abates por zona e defesas | E12 | 5 | Should | S38 | OG-352 | Concluído |
 | [OG-356](cards/OG-356-registro-de-eventos-da-partida.md) | Registro de eventos da partida (quebrado em OG-362 a OG-364) | E12 | ~~8~~ | Could | S38 | OG-355 | Quebrado |
-| [OG-357](cards/OG-357-balanceamento-de-times-no-lobby.md) | Balanceamento dos times no lobby pelo rating | E12 | 5 | Could | — | OG-349 | Backlog |
+| [OG-357](cards/OG-357-balanceamento-de-times-no-lobby.md) | Balanceamento dos times no lobby pelo rating | E12 | 5 | Won't (v2) | — | OG-349 | Cancelado |
 | [OG-365](cards/OG-365-presets-e-rotacao-na-criacao-de-sala.md) | Presets do painel e rotação oficial na criação de sala | E5 | 3 | Must | S38 | OG-087 | Concluído |
 | [OG-366](cards/OG-366-envio-de-mapas-pelo-painel.md) | Envio de mapas .txt pelo painel de moderação | E5 | 5 | Should | S38 | OG-365 | Concluído |
 | [OG-367](cards/OG-367-mapas-da-comunidade-no-jogo.md) | Mapas do painel nos servidores, nas rotações e no cliente | E5 | 3 | Should | S38 | OG-366 | Concluído |
@@ -875,7 +875,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-384](cards/OG-384-sem-finlandes-e-italiano.md) | Tirar os idiomas finlandês e italiano | E8 | 1 | Must | S40 | — | Concluído |
 | [OG-385](cards/OG-385-revisao-das-opcoes.md) | Revisão das opções do jogo: o que fica, o que sai | E8 | 2 | Should | S40 | — | Concluído |
 | [OG-386](cards/OG-386-tirar-opcoes-legadas.md) | Tirar as opções legadas aprovadas na revisão | E8 | 3 | Should | S40 | OG-385 | Concluído |
-| [OG-387](cards/OG-387-input-no-subpasso-sala-de-teste.md) | Opção de criar sala privada a 20 Hz (padrão continua 10 Hz) | E11 | 3 | Should | — | OG-375 | Backlog |
+| [OG-387](cards/OG-387-input-no-subpasso-sala-de-teste.md) | Opção de criar sala privada a 20 Hz (padrão continua 10 Hz) | E11 | 3 | Won't (v2) | — | OG-375 | Cancelado |
 | [OG-388](cards/OG-388-moderacao-tela-cheia-e-papeis.md) | Moderação em tela cheia: presets e rotações aproveitando a largura, papéis em lista | E5 | 3 | Must | S40 | OG-382, OG-383 | Concluído |
 | [OG-389](cards/OG-389-demais-abas-da-moderacao.md) | Demais abas da moderação no visual v2, na largura toda | E5 | 3 | Must | S40 | OG-388 | Concluído |
 | [OG-390](cards/OG-390-marcos-dos-stats.md) | Marcos novos a partir dos stats da partida (vitórias, tempo, bandeira, defesa, combate) | E9 | 5 | Must | S41 | OG-355, OG-364 | Concluído |
@@ -1223,6 +1223,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | D-97 | **v2** — Servidor da comunidade na Alemanha (OG-597 a OG-599) | Liberar Ranked e OutCup nele ou só Casual; bandeira junto ao ping ou coluna própria | ✅ **Decidido pelo PO em 2026-11-06:** só Casual por enquanto, mesmo com confiança no operador, porque com o segredo do servidor dá para enviar resultado de partida à API central. A marca fica na API (`CASUAL_ONLY_SERVERS`), não no heartbeat. Quem está na Europa segue jogando Ranked no Brasil até haver servidor oficial lá. As listas de salas ganham uma coluna Região, com bandeira e nome do país. |
 | D-98 | **v2** — Pausa no treino (OG-602, issue #49) | Pausa em treino com um humano / sem pausa | ✅ **Decidido pelo PO em 2026-11-11:** não deve existir pausa em treino; Ctrl+P segue só no Ranked. OG-602 cancelado. Na mesma rodada: OG-606 fecha a sala de jogador quando sai o último humano, com 15 s de carência | PO |
 | D-99 | **v2** — Verificação de e-mail (OG-610) | O que travar sem e-mail confirmado; o que fazer com as contas já existentes | ✅ **Decidido pelo PO em 2026-11-11:** Casual fica liberado; Ranked, OutCup, resgate de carta, clã e denúncias só com e-mail confirmado. As contas que já existem ficam como confirmadas, menos as de domínio que não recebe e-mail (hoje só `ae@ae.ae`), que veem o aviso. Proteção contra DDoS (OG-611) fica em Backlog. RN-EML-01 | PO |
+| D-100 | **v2** — Limpeza de cards antigos (OG-204, OG-357, OG-387) | Manter no Backlog / cancelar | ✅ **Decidido pelo PO em 2026-11-16:** cancelados OG-204 (painel admin no visual novo: a equipe usa o visual atual), OG-357 (balanceamento pelo rating: sem comunidade que justifique, reabrir se o Ranked tiver fila) e OG-387 (sala privada a 20 Hz: mexe na sim sem demanda, a D-74 mantém 10 Hz). Mantidos: OG-230, OG-301 e OG-327 (ainda válidos) e OG-307/310/312/314 (auditoria de segurança, a rever) | PO |
 
 ---
 
