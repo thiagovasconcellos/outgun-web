@@ -91,6 +91,7 @@ describe.skipIf(!pgAdminUrl)('sala de treino (OG-492)', () => {
     const id = (await create({ maps: ['pari2'], training: training('attack') })).json().room.id as string;
     await t.db.update(rooms).set({ lastHeartbeatAt: new Date(), wsUrl: 'ws://127.0.0.1:1/rooms/x' }).where(eq(rooms.id, id));
     const res = await app.inject({ method: 'GET', url: `/rooms/${id}`, headers: { origin: ORIGIN, cookie } });
-    expect(res.json().spectateUrl).toBeNull();
+    const body = res.json();
+    expect(body.room.spectateUrl).toBeNull();
   });
 });
