@@ -263,6 +263,11 @@ export function startServer(options: ServerOptions): Promise<RunningServer> {
         return;
       }
       if (badOrigin(res, req, 'spectator')) return;
+      // a sala de treino não grava nem transmite (OG-498): recusa em vez de deixar a tela preta (OG-614)
+      if (manager.get(roomId)?.training) {
+        res.writeStatus('403 Forbidden').end('sala de treino não tem espectador');
+        return;
+      }
       const ip = clientIp(res, req);
       if (ipFull(ip)) {
         telemetry.rejected('spectator', 'tooManyConnections');

@@ -7,7 +7,7 @@
 | Prioridade | Must |
 | Estimativa | 2 pts (provisória, estimar no refinamento) |
 | Sprint | S68 |
-| Status | Backlog |
+| Status | Em revisão |
 | Dependências | — |
 | Issue | [#60](https://github.com/thiagovasconcellos/outgun-web/issues/60) |
 | Regras de negócio | — |
@@ -29,8 +29,8 @@ Como jogador, quero que isto deixe de acontecer: Tela preta ao tentar assistir t
 - Corrigir a causa; teste que reproduz o caso.
 
 ## Critérios de aceite
-- [ ] O caso da issue não acontece mais (teste).
+- [x] O caso da issue não acontece mais (teste).
 - [ ] PO confere.
 
 ## Notas de implementação
-(preenchido durante a execução)
+A sala de treino nunca transmite (OG-498), mas a lista oferecia "Assistir": tela preta. A API não manda mais `spectateUrl` para treino e o servidor recusa (403) o espectador de treino. Teste em `training-rooms.test.ts` (Docker, no fechamento). Se o PO quiser assistir treino de verdade, é card novo.

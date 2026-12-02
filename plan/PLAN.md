@@ -1103,7 +1103,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-611](cards/OG-611-protecao-contra-ddos-na-borda.md) | Proteção contra DDoS na frente do beta | E7 | 5 | Should | — | — | Backlog |
 | [OG-612](cards/OG-612-mudar-formato-e-serie-dentro-do-lobby-ranked.md) | Mudar formato e série dentro do lobby Ranked | E5 | 8 | Should | — | — | Concluído |
 | [OG-613](cards/OG-613-warmup-de-30s-antes-da-partida-ranked.md) | Warmup de 30 s antes de cada partida Ranked | E5 | 5 | Should | — | — | Concluído |
-| [OG-614](cards/OG-614-tela-preta-ao-tentar-assistir-treino.md) | Tela preta ao tentar assistir treino (issue #60) | E9 | 2 | Must | S68 | — | Backlog |
+| [OG-614](cards/OG-614-tela-preta-ao-tentar-assistir-treino.md) | Tela preta ao tentar assistir treino (issue #60) | E9 | 2 | Must | S68 | — | Em revisão |
 | [OG-615](cards/OG-615-fui-criar-treino-mira-e-apareceu.md) | Fui criar treino mira e apareceu "salas demais", mas só tinha a principal sala (issue #61) | E11 | 2 | Must | S68 | — | Em revisão |
 | [OG-616](cards/OG-616-substituir-o-atual-indice-geral-de.md) | Substituir o atual índice geral de 0 a 100 pelo Rating dos jogadores. (issue #66) | E9 | 2 | Should | S68 | — | Backlog |
 
