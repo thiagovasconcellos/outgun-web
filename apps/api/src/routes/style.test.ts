@@ -8,7 +8,7 @@ import { loadConfig } from '../config.js';
 import { usernameKey } from '../db/keys.js';
 import { migrateUp } from '../db/migrate.js';
 import { eq } from 'drizzle-orm';
-import { clanMembers, clans, rooms, seasons, users } from '../db/schema.js';
+import { clanMembers, clans, ratings, rooms, seasons, users } from '../db/schema.js';
 import { seed } from '../db/seed.js';
 import { MemoryMailer } from '../mail/mailer.js';
 import { clearStyleCache } from '../style-radar.js';
@@ -54,6 +54,12 @@ describe.skipIf(!pgAdminUrl)('radar de estilo (OG-469)', () => {
     }
     for (let i = 0; i < 3; i++) await send([line(0, 'Caio', 0, 2, 1, { hits: 10, shots: 40, lifetime: 300 })]);
     for (let i = 0; i < 2; i++) await send([line(0, 'Davi', 0, 2, 1, { hits: 10, shots: 40, lifetime: 300 })]);
+    // o top 10 da sombra é o do Rating (OG-616): só Ana e Bia têm o mínimo de pontos
+    const [season] = await t.db.select({ id: seasons.id }).from(seasons).where(eq(seasons.active, true));
+    await t.db.insert(ratings).values([
+      { userId: ids.Ana!, seasonId: season!.id, score: 200, neg: 9, matches: 5 },
+      { userId: ids.Bia!, seasonId: season!.id, score: 150, neg: 9, matches: 5 },
+    ]);
     // Casual não conta
     await send([line(0, 'Bia', 1, 100, 0, { hits: 100, shots: 100 })], false);
     // Eli: uma ranqueada de 1 minuto (abandono), curta demais para o radar da partida

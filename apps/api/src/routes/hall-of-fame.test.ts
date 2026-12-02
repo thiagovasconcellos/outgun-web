@@ -71,6 +71,7 @@ describe.skipIf(!pgAdminUrl)('hall da fama (OG-268)', () => {
     expect(profile.titles).toEqual([
       { season: 'Temporada 1', board: '3x3', position: 1 },
       { season: 'Temporada 1', board: 'overall', position: 2 },
+      { season: 'Temporada 1', board: 'stat:overall', position: 2 }, // o "Melhor do mês" é o mesmo Rating (OG-616)
     ]);
     const page = (await app.inject('/clans/nn')).json();
     expect(page.clan.titles).toEqual([{ season: 'Temporada 1', board: 'clans', position: 1 }]);
@@ -88,6 +89,10 @@ describe.skipIf(!pgAdminUrl)('hall da fama (OG-268)', () => {
   it('desde novembro/2026: os 3 primeiros de cada stat principal do leaderboard (OG-354)', async () => {
     const november = (await activeSeason(t.db))!.id;
     const ids = Object.fromEntries((await t.db.select({ id: users.id, name: users.username }).from(users)).map((u) => [u.name, u.id]));
+    await t.db.insert(ratings).values([
+      { userId: ids.Admin!, seasonId: november, score: 300, neg: 2, matches: 5 },
+      { userId: ids.Jogador1!, seasonId: november, score: 200, neg: 9, matches: 5 },
+    ]);
     // 5 ranqueadas de 10 min: Admin com mais abates, Jogador1 com mais capturas; Jogador2 só 4 (fora)
     for (let i = 0; i < 5; i++) {
       const at = new Date(`2026-11-1${i}T12:00:00Z`);
@@ -107,8 +112,8 @@ describe.skipIf(!pgAdminUrl)('hall da fama (OG-268)', () => {
     expect(Object.keys(nov.boards)).toEqual(['stat:overall', 'stat:kills', 'stat:captures', 'stat:flagsReturned', 'stat:flagCarryingTime', 'stat:kd', 'stat:accuracy', 'clans']);
     expect(nov.boards['stat:kills'].map((c: { name: string; value: number }) => [c.name, c.value])).toEqual([['Admin', 9], ['Jogador1', 3]]);
     expect(nov.boards['stat:captures'][0]).toMatchObject({ position: 1, name: 'Jogador1', value: 2 });
-    // melhor do mês (OG-358): Admin lidera abates (20%) e K/D (10%); Jogador1, capturas (25%); o resto empata
-    expect(nov.boards['stat:overall'].map((c: { name: string }) => c.name)).toHaveLength(2);
+    // melhor do mês (OG-616, D-101): o Rating da temporada, Admin 301/3 à frente de Jogador1 201/10
+    expect(nov.boards['stat:overall'].map((c: { name: string }) => c.name)).toEqual(['Admin', 'Jogador1']);
     const titles = (await app.inject('/players/Jogador1')).json().titles;
     expect(titles).toContainEqual({ season: 'Temporada 2026-11', board: 'stat:captures', position: 1 });
     // regravar não duplica
@@ -162,20 +167,20 @@ describe.skipIf(!pgAdminUrl)('outubro/2026: hall clássico e do leaderboard (OG-
     expect(classic).toBe(true);
     expect(Object.keys(boards).slice(0, 5)).toEqual(['overall', '3x3', '4x4', '5x5', 'stat:overall']);
     expect(boards.overall.map((c: { name: string }) => c.name)).toEqual(['Jogador2']);
-    expect(boards['stat:overall'].map((c: { name: string }) => c.name)).toEqual(['Admin', 'Jogador1']);
-    expect(await previousPodium(t.db, ids.Admin!)).toBe(1);
-    expect(await previousPodium(t.db, ids.Jogador1!)).toBe(2);
-    expect(await previousPodium(t.db, ids.Jogador2!)).toBeNull(); // o pódio clássico não dá medalha
-    expect((await app.inject('/players/Admin')).json().medal).toBe(1);
+    // o "Melhor do mês" é o Rating (OG-616, D-101): só Jogador2 tem o mínimo de pontos
+    expect(boards['stat:overall'].map((c: { name: string }) => c.name)).toEqual(['Jogador2']);
+    expect(await previousPodium(t.db, ids.Jogador2!)).toBe(1);
+    expect(await previousPodium(t.db, ids.Admin!)).toBeNull();
+    expect((await app.inject('/players/Jogador2')).json().medal).toBe(1);
 
     // o beta fechou outubro sem o "Melhor do mês": regravar devolve o pódio, sem duplicar
     await t.db.delete(seasonChampions).where(and(eq(seasonChampions.seasonId, october), like(seasonChampions.board, 'stat:%')));
-    expect(await previousPodium(t.db, ids.Admin!)).toBeNull();
+    expect(await previousPodium(t.db, ids.Jogador2!)).toBeNull();
     expect(await recloseSeason(t.db, '2026-10')).toMatchObject({ id: october });
     await recloseSeason(t.db, '2026-10');
-    expect(await previousPodium(t.db, ids.Admin!)).toBe(1);
+    expect(await previousPodium(t.db, ids.Jogador2!)).toBe(1);
     const rows = await t.db.select().from(seasonChampions).where(eq(seasonChampions.seasonId, october));
-    expect(rows.filter((c) => c.board === 'stat:overall')).toHaveLength(2);
+    expect(rows.filter((c) => c.board === 'stat:overall')).toHaveLength(1);
     expect(rows.filter((c) => c.board === 'overall')).toHaveLength(1);
     expect(await recloseSeason(t.db, '2026-11')).toBeUndefined(); // temporada ativa não se regrava
   });
