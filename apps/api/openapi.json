@@ -2290,7 +2290,6 @@
                     "season",
                     "minimumMatches",
                     "overall",
-                    "weights",
                     "stats"
                   ],
                   "properties": {
@@ -2341,77 +2340,53 @@
                     "overall": {
                       "type": "array",
                       "items": {
-                        "allOf": [
-                          {
-                            "type": "object",
-                            "required": [
-                              "position",
-                              "userId",
-                              "username",
-                              "clanTag",
-                              "clanLabel",
-                              "value",
-                              "matches"
-                            ],
-                            "properties": {
-                              "position": {
-                                "type": "integer"
-                              },
-                              "userId": {
-                                "type": "string"
-                              },
-                              "username": {
-                                "type": "string"
-                              },
-                              "clanTag": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "clanLabel": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "value": {
-                                "type": "number"
-                              },
-                              "matches": {
-                                "type": "integer"
-                              }
-                            }
+                        "type": "object",
+                        "required": [
+                          "position",
+                          "userId",
+                          "username",
+                          "clanTag",
+                          "clanLabel",
+                          "value",
+                          "matches"
+                        ],
+                        "properties": {
+                          "position": {
+                            "type": "integer"
                           },
-                          {
-                            "type": "object",
-                            "required": [
-                              "positions"
-                            ],
-                            "properties": {
-                              "positions": {
-                                "type": "object",
-                                "additionalProperties": {
-                                  "type": "integer"
-                                }
+                          "userId": {
+                            "type": "string"
+                          },
+                          "username": {
+                            "type": "string"
+                          },
+                          "clanTag": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
-                            }
+                            ]
+                          },
+                          "clanLabel": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "matches": {
+                            "type": "integer"
                           }
-                        ]
-                      }
-                    },
-                    "weights": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "number"
+                        }
                       }
                     },
                     "stats": {
@@ -2581,7 +2556,7 @@
     },
     "/leaderboard/overall": {
       "get": {
-        "summary": "Lista geral do mês (OG-358, RN-LDB-06): índice de 0 a 100 pelos percentis nos 6 stats principais, com pesos; com `player`, a posição dele",
+        "summary": "Lista geral do mês (OG-358, RN-LDB-06): Rating dos jogadores (OG-616, D-101), o mesmo do perfil; com `player`, a posição dele",
         "tags": [
           "ranking"
         ],
@@ -2680,7 +2655,6 @@
                   "required": [
                     "season",
                     "minimumMatches",
-                    "weights",
                     "total",
                     "entries",
                     "me"
@@ -2730,83 +2704,59 @@
                     "minimumMatches": {
                       "type": "integer"
                     },
-                    "weights": {
-                      "type": "object",
-                      "additionalProperties": {
-                        "type": "number"
-                      }
-                    },
                     "total": {
                       "type": "integer"
                     },
                     "entries": {
                       "type": "array",
                       "items": {
-                        "allOf": [
-                          {
-                            "type": "object",
-                            "required": [
-                              "position",
-                              "userId",
-                              "username",
-                              "clanTag",
-                              "clanLabel",
-                              "value",
-                              "matches"
-                            ],
-                            "properties": {
-                              "position": {
-                                "type": "integer"
-                              },
-                              "userId": {
-                                "type": "string"
-                              },
-                              "username": {
-                                "type": "string"
-                              },
-                              "clanTag": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "clanLabel": {
-                                "anyOf": [
-                                  {
-                                    "type": "string"
-                                  },
-                                  {
-                                    "type": "null"
-                                  }
-                                ]
-                              },
-                              "value": {
-                                "type": "number"
-                              },
-                              "matches": {
-                                "type": "integer"
-                              }
-                            }
+                        "type": "object",
+                        "required": [
+                          "position",
+                          "userId",
+                          "username",
+                          "clanTag",
+                          "clanLabel",
+                          "value",
+                          "matches"
+                        ],
+                        "properties": {
+                          "position": {
+                            "type": "integer"
                           },
-                          {
-                            "type": "object",
-                            "required": [
-                              "positions"
-                            ],
-                            "properties": {
-                              "positions": {
-                                "type": "object",
-                                "additionalProperties": {
-                                  "type": "integer"
-                                }
+                          "userId": {
+                            "type": "string"
+                          },
+                          "username": {
+                            "type": "string"
+                          },
+                          "clanTag": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
                               }
-                            }
+                            ]
+                          },
+                          "clanLabel": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "matches": {
+                            "type": "integer"
                           }
-                        ]
+                        }
                       }
                     },
                     "me": {
@@ -2815,71 +2765,53 @@
                           "type": "null"
                         },
                         {
-                          "allOf": [
-                            {
-                              "type": "object",
-                              "required": [
-                                "position",
-                                "userId",
-                                "username",
-                                "clanTag",
-                                "clanLabel",
-                                "value",
-                                "matches"
-                              ],
-                              "properties": {
-                                "position": {
-                                  "type": "integer"
-                                },
-                                "userId": {
-                                  "type": "string"
-                                },
-                                "username": {
-                                  "type": "string"
-                                },
-                                "clanTag": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
-                                "clanLabel": {
-                                  "anyOf": [
-                                    {
-                                      "type": "string"
-                                    },
-                                    {
-                                      "type": "null"
-                                    }
-                                  ]
-                                },
-                                "value": {
-                                  "type": "number"
-                                },
-                                "matches": {
-                                  "type": "integer"
-                                }
-                              }
+                          "type": "object",
+                          "required": [
+                            "position",
+                            "userId",
+                            "username",
+                            "clanTag",
+                            "clanLabel",
+                            "value",
+                            "matches"
+                          ],
+                          "properties": {
+                            "position": {
+                              "type": "integer"
                             },
-                            {
-                              "type": "object",
-                              "required": [
-                                "positions"
-                              ],
-                              "properties": {
-                                "positions": {
-                                  "type": "object",
-                                  "additionalProperties": {
-                                    "type": "integer"
-                                  }
+                            "userId": {
+                              "type": "string"
+                            },
+                            "username": {
+                              "type": "string"
+                            },
+                            "clanTag": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
                                 }
-                              }
+                              ]
+                            },
+                            "clanLabel": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "value": {
+                              "type": "number"
+                            },
+                            "matches": {
+                              "type": "integer"
                             }
-                          ]
+                          }
                         }
                       ]
                     }

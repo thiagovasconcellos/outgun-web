@@ -31,6 +31,7 @@ import { announce, initialRotation, mapVotes, nextMap, shouldExit, type VoteAnno
 import { teamIdentities, type ClanOfPlayer, type TeamIdentity } from './team-identity.js';
 import { balanceMoves, botToRebalance, botToRemove, ColorPool, freeSlot, joinTeam, lobbyJoinTeam, NO_COLOR, shuffleSwaps, teamChangeFor, type Slot } from './teams.js';
 import {
+  ATTACK_TAP_BUFFER_FRAMES,
   CarriedFlag,
   clearModifiersIfIdle,
   DamageType,
@@ -550,6 +551,7 @@ export class Room {
         this.recorder?.event(message('roomSound', { sample: msg.sample, roomX: pl.pos.roomX, roomY: pl.pos.roomY }));
       },
     });
+    this.sim.attackTapBufferFrames = ATTACK_TAP_BUFFER_FRAMES; // toque de tiro na recarga (OG-567, D-102)
     this.colors = new ColorPool(this.sim.rng);
     this.console = this.makeConsole();
     if (options.training) this.training = this.makeTraining(options.training, options.seed + 6);

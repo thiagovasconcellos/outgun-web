@@ -17,7 +17,7 @@ import { finishMatch, type MatchResult } from './stats.js';
 import { applyPhysics, executePlayerBounce, type PhysicsCallbacks, type PhysicsContext, type PlayerHitResult } from './physics.js';
 import { CarriedFlag, DeathbringerExplosion, FlagState, newStats, PlayerState, Position, PowerupKind, type GameOverReason, type PlayerStats, type PowerupState, type RocketState, type WorldState } from './state.js';
 
-/** Quadros (10 Hz) que um toque de tiro dado durante a recarga continua valendo (OG-567, D-102). */
+/** Quadros (10 Hz) que a sala deixa um toque de tiro dado durante a recarga valer (OG-567, D-102). */
 export const ATTACK_TAP_BUFFER_FRAMES = 2;
 
 /** Alpha do jogador com shadow quando é revelado (atirou, foi atingido...). */
@@ -100,6 +100,9 @@ export class ServerSim {
     public rng: Rng,
     readonly hooks: ServerHooks = {},
   ) {}
+
+  /** Quadros que o toque de tiro descartado na recarga ainda vale; 0 = como o original (paridade). A sala liga (D-102). */
+  attackTapBufferFrames = 0;
 
   get time(): number {
     return this.world.time;
@@ -1093,7 +1096,7 @@ export class ServerSim {
     if (pl.dead) return;
     const w = this.settings.world;
     const p = this.settings.powerups;
-    // toque no fim da recarga não se perde: fica guardado por ATTACK_TAP_BUFFER_FRAMES quadros (OG-567, D-102)
+    // toque no fim da recarga não se perde: fica guardado por `attackTapBufferFrames` quadros (OG-567, D-102)
     const tap = pl.attackOnce;
     if ((pl.attack || tap || pl.attackBuffer > 0) && this.frame >= pl.nextShootFrame) {
       pl.attackBuffer = 0;
@@ -1109,7 +1112,7 @@ export class ServerSim {
       pl.nextShootFrame = this.frame + iround((pl.energy > 0 ? w.shootIntervalWithEnergy : w.shootInterval) * 10);
       if (pl.hasShadow()) pl.visibility = MAXIMUM_SHADOW_VISIBILITY;
       this.shootRockets(pl, shots);
-    } else if (tap) pl.attackBuffer = ATTACK_TAP_BUFFER_FRAMES;
+    } else if (tap) pl.attackBuffer = this.attackTapBufferFrames;
     else if (pl.attackBuffer > 0) pl.attackBuffer--;
     pl.attackOnce = false;
 

@@ -231,8 +231,9 @@ describe('troca de time (movePlayer, swapPlayers)', () => {
 });
 
 describe('toque de tiro na recarga (OG-567, D-102)', () => {
-  const tapAt = (readyIn: number) => {
+  const tapAt = (readyIn: number, frames = 2) => {
     const { world, sim } = setup();
+    sim.attackTapBufferFrames = frames;
     const pl = addPlayer(world, 0);
     pl.nextShootFrame = world.frame + readyIn;
     pl.attackOnce = true;
@@ -255,5 +256,7 @@ describe('toque de tiro na recarga (OG-567, D-102)', () => {
   it('toque mais cedo que isso se perde, e só atira uma vez', () => {
     expect(tapAt(4)).toEqual([]);
     expect(tapAt(2).length).toBe(1);
+    // desligado (padrão, como o original): o toque na recarga se perde
+    expect(tapAt(1, 0)).toEqual([]);
   });
 });
