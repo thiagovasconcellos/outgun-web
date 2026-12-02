@@ -638,6 +638,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | S64 | v2: servidor da comunidade na Alemanha (D-97) — servidor só Casual marcado na API, registro de satélite que não confia na máquina, coluna Região nas listas de salas | OG-597, OG-598, OG-599 | |
 | S65 | v2: rodada de correções (issues #49–#55 do GitHub: F8, app Steam no Linux, Jogar agora com tela preta, sala que fecha ao sair, soco depois do pause, killing spree entre partidas) | OG-602 (cancelado, D-98), OG-603, OG-604, OG-605, OG-606, OG-607, OG-608, OG-609 | |
 | S66 | v2: segurança — verificação de e-mail no cadastro (D-99; levantamento de 2026-11-11) | OG-610 | |
+| S68 | v2: rodada de correções (issues do GitHub) | OG-614, OG-615, OG-616 | |
 
 > Duração total estimada: **13 sprints (~26 semanas)**. Replanejar após S2 com a velocidade real.
 
@@ -1053,9 +1054,9 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-562](cards/OG-562-rascunho-testavel-em-sala-privada.md) | Rascunho testável: revisão jogável só em sala privada antes de ativar | E17 | 3 | Should | S60 | OG-553, OG-557 | Concluído |
 | [OG-563](cards/OG-563-volta-sem-prazo-no-ranked.md) | Ranked: quem saiu do jogo volta à vaga sem prazo, mesmo com o time seguindo um a menos (incidente do 5x5 de 04/11, v2.59.1) | E11 | 2 | Must | — | OG-262, OG-332 | Em revisão |
 | [OG-564](cards/OG-564-tiro-na-diagonal-sai-na-direcao-antiga.md) | Tiro na diagonal sai na direção antiga: seta e tiro chegavam fora de ordem (issue #33, v2.59.1) | E11 | 2 | Must | — | OG-371, OG-372 | Em revisão |
-| [OG-565](cards/OG-565-power-ups-atrasados-ao-entrar-na-sala.md) | Power-ups aparecem atrasados ao entrar numa sala do mapa (issue #33) | E11 | 3 | Should | — | OG-460 | Backlog |
-| [OG-566](cards/OG-566-vultos-de-jogadores-mortos.md) | "Vultos" de jogadores mortos durante a partida (issue #33) | E11 | 2 | Should | — | — | Backlog |
-| [OG-567](cards/OG-567-toque-de-tiro-durante-a-recarga.md) | Toque rápido de tiro durante a recarga se perde (issue #33; decisão do PO) | E11 | 2 | Should | — | — | Backlog |
+| [OG-565](cards/OG-565-power-ups-atrasados-ao-entrar-na-sala.md) | Power-ups aparecem atrasados ao entrar numa sala do mapa (issue #33) | E11 | 3 | Should | S68 | OG-460 | Concluído |
+| [OG-566](cards/OG-566-vultos-de-jogadores-mortos.md) | "Vultos" de jogadores mortos durante a partida (issue #33) | E11 | 2 | Should | S68 | — | Bloqueado |
+| [OG-567](cards/OG-567-toque-de-tiro-durante-a-recarga.md) | Toque rápido de tiro durante a recarga se perde (issue #33; decisão do PO) | E11 | 2 | Should | S68 | — | Concluído |
 | [OG-568](cards/OG-568-treino-de-mira.md) | Treino de mira: 1 minuto atirando no bot preso no T4 (70 tiros, 90 % de precisão, troca de lado no sucesso) | E11 | 5 | Must | S60 | OG-490, OG-491, OG-492, OG-498 | Concluído |
 | [OG-569](cards/OG-569-treino-de-mira-no-cliente.md) | Treino de mira no cliente: preset na sala privada e placar da tentativa | E11 | 3 | Must | S60 | OG-568 | Concluído |
 | [OG-570](cards/OG-570-cartas-modelo-de-dados.md) | Modelo de dados, catálogo compartilhado e gerações | E18 | 5 | Must | S61 | — | Concluído |
@@ -1102,6 +1103,9 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-611](cards/OG-611-protecao-contra-ddos-na-borda.md) | Proteção contra DDoS na frente do beta | E7 | 5 | Should | — | — | Backlog |
 | [OG-612](cards/OG-612-mudar-formato-e-serie-dentro-do-lobby-ranked.md) | Mudar formato e série dentro do lobby Ranked | E5 | 8 | Should | — | — | Concluído |
 | [OG-613](cards/OG-613-warmup-de-30s-antes-da-partida-ranked.md) | Warmup de 30 s antes de cada partida Ranked | E5 | 5 | Should | — | — | Concluído |
+| [OG-614](cards/OG-614-tela-preta-ao-tentar-assistir-treino.md) | Tela preta ao tentar assistir treino (issue #60) | E9 | 2 | Must | S68 | — | Concluído |
+| [OG-615](cards/OG-615-fui-criar-treino-mira-e-apareceu.md) | Fui criar treino mira e apareceu "salas demais", mas só tinha a principal sala (issue #61) | E11 | 2 | Must | S68 | — | Concluído |
+| [OG-616](cards/OG-616-substituir-o-atual-indice-geral-de.md) | Substituir o atual índice geral de 0 a 100 pelo Rating dos jogadores. (issue #66) | E9 | 2 | Should | S68 | — | Concluído |
 
 **Total:** 448 cards, 1415 pontos — v1: 69 cards, 295 pts (OG-048 quebrado em OG-050 a OG-054, seus 13 pts saem da soma; OG-105 quebrado na S12 em OG-106 a OG-109 e reestimado em 3 pts); v2: 379 cards, 1120 pts (OG-602 cancelado, 3 pts fora da soma; OG-210, OG-216, OG-205 e OG-459 cancelados, 14 pts fora da soma; OG-356 quebrado em OG-362 a OG-364, seus 8 pts saem da soma).
 
@@ -1224,6 +1228,8 @@ Como <persona>, quero <ação>, para <benefício>.
 | D-98 | **v2** — Pausa no treino (OG-602, issue #49) | Pausa em treino com um humano / sem pausa | ✅ **Decidido pelo PO em 2026-11-11:** não deve existir pausa em treino; Ctrl+P segue só no Ranked. OG-602 cancelado. Na mesma rodada: OG-606 fecha a sala de jogador quando sai o último humano, com 15 s de carência | PO |
 | D-99 | **v2** — Verificação de e-mail (OG-610) | O que travar sem e-mail confirmado; o que fazer com as contas já existentes | ✅ **Decidido pelo PO em 2026-11-11:** Casual fica liberado; Ranked, OutCup, resgate de carta, clã e denúncias só com e-mail confirmado. As contas que já existem ficam como confirmadas, menos as de domínio que não recebe e-mail (hoje só `ae@ae.ae`), que veem o aviso. Proteção contra DDoS (OG-611) fica em Backlog. RN-EML-01 | PO |
 | D-100 | **v2** — Limpeza de cards antigos (OG-204, OG-357, OG-387) | Manter no Backlog / cancelar | ✅ **Decidido pelo PO em 2026-11-16:** cancelados OG-204 (painel admin no visual novo: a equipe usa o visual atual), OG-357 (balanceamento pelo rating: sem comunidade que justifique, reabrir se o Ranked tiver fila) e OG-387 (sala privada a 20 Hz: mexe na sim sem demanda, a D-74 mantém 10 Hz). Mantidos: OG-230, OG-301 e OG-327 (ainda válidos) e OG-307/310/312/314 (auditoria de segurança, a rever) | PO |
+| D-101 | **v2** — Lista geral do mês pelo Rating (OG-616, issue #66) | Manter o índice 0–100 / trocar pelo Rating | ✅ **Decidido pelo PO em 2026-12-02:** o índice de 0 a 100 (D-67) sai; a lista geral do mês (aba Ranking > Jogadores > Geral do mês, "Melhor do mês", número 1, medalhas e Hall da Fama) passa a ser o Rating (pontos + 1) / (negativos + 1), com o mesmo mínimo de pontos da classificação. Substitui a parte de pesos/percentis do D-67 | PO |
+| D-102 | **v2** — Toque de tiro na recarga (OG-567, issue #33) | Descartar / guardar 1 ou 2 frames | ✅ **Decidido pelo PO em 2026-12-02:** o toque rápido de tiro dado com a arma ainda recarregando fica guardado por 2 frames (0,2 s) e atira no primeiro frame em que a arma libera; segurar o tiro segue igual. Não muda a física (D-74), só a regra de tiro | PO |
 
 ---
 
@@ -1362,7 +1368,7 @@ Em 2026-10-14 o port ficou completo (S0–S12) e o beta com veteranos está no a
 | RN-LDB-03 | Dano bruto = acertos em inimigos × `rocket_damage` da partida (inclui o excesso). Stats que dependem de contadores novos só valem a partir da implantação e mostram "desde DD/MM". |
 | RN-LDB-04 | Mínimo de 5 ranqueadas no período para aparecer; desempate pelo total do stat e depois pelo nome. |
 | RN-LDB-05 | **Hall da fama:** na virada do mês, os 3 primeiros de cada stat principal do mês encerrado (todos os formatos), com selo no perfil. Os selos do ranking antigo continuam como "ranking clássico"; o hall de clãs segue RN-CLA-07. |
-| RN-LDB-06 | **Lista geral do mês (D-67):** índice de 0 a 100 = soma de peso × percentil em cada stat principal, entre quem tem o mínimo de partidas (1º = 1, último = 0). Pesos: capturas 25%, abates 20%, devoluções 20%, tempo com bandeira 15%, K/D 10%, precisão 10%. Os 3 primeiros entram no hall da fama ("Melhor do mês"). |
+| RN-LDB-06 | **Lista geral do mês (D-67, D-101):** o Rating do jogador, (pontos + 1) / (negativos + 1), entre quem tem o mínimo de pontos da classificação; em "sempre" soma as temporadas; com formato, o Rating do formato. Os 3 primeiros entram no hall da fama ("Melhor do mês"). |
 | RN-RAD-01 | **Radar de estilo (D-84):** 6 eixos em ordem fixa — Abates, Precisão, Sobrevivência, Bandeira, Defesa, Equipe (duelo à direita, time à esquerda, bandeira embaixo). Abates = kills sem bots/10 min; Precisão = hits ÷ shots; Sobrevivência = tempo médio de vida; Bandeira = (bandeiras pegas + 3 × capturas)/10 min; Defesa = (devoluções + portadores abatidos + defesas)/10 min; Equipe = (assistências + trocas)/10 min. |
 | RN-RAD-02 | Cada eixo mostra o percentil (0–100) contra todos os ativos da temporada (mínimo da RN-LDB-04), com o valor bruto no detalhe. Só ranqueadas concluídas, sem bots. Período padrão = temporada atual; "sempre" é opção; filtro por formato como no leaderboard. |
 | RN-RAD-03 | Amostra: menos de 3 ranqueadas no período → sem radar; de 3 a 9 → contorno tracejado e "poucos jogos". |

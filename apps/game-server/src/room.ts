@@ -31,6 +31,7 @@ import { announce, initialRotation, mapVotes, nextMap, shouldExit, type VoteAnno
 import { teamIdentities, type ClanOfPlayer, type TeamIdentity } from './team-identity.js';
 import { balanceMoves, botToRebalance, botToRemove, ColorPool, freeSlot, joinTeam, lobbyJoinTeam, NO_COLOR, shuffleSwaps, teamChangeFor, type Slot } from './teams.js';
 import {
+  ATTACK_TAP_BUFFER_FRAMES,
   CarriedFlag,
   clearModifiersIfIdle,
   DamageType,
@@ -280,6 +281,14 @@ function isActivity(m: AnyMessage): boolean {
 
 const POWERUP_KIND = ['shield', 'turbo', 'shadow', 'power', 'weapon', 'megahealth', 'deathbringer'] as const;
 
+/**
+ * Mesma sala ou vizinha (8 direções): os power-ups dessas salas já estão no cliente quando o boneco
+ * predito entra nelas, em vez de chegarem uma latência depois (OG-565, issue #33, decisão do PO).
+ */
+function nearRoom(a: { roomX: number; roomY: number }, b: { roomX: number; roomY: number }): boolean {
+  return Math.abs(a.roomX - b.roomX) <= 1 && Math.abs(a.roomY - b.roomY) <= 1;
+}
+
 export class Room {
   readonly id: string;
   readonly settings: GameSettings;
@@ -512,11 +521,11 @@ export class Room {
       },
       powerupAppeared: (index) => {
         const it = this.world.items[index]!;
-        for (const pid of this.viewers((p) => p.pos.sameRoom(it.pos))) this.showPowerup(pid, index);
+        for (const pid of this.viewers((p) => nearRoom(p.pos, it.pos))) this.showPowerup(pid, index);
         this.recorder?.event(this.powerupVisible(index));
       },
       powerupPicked: (index, pos) => {
-        for (const pid of this.viewers((p) => p.pos.sameRoom(pos))) this.hidePowerup(pid, index);
+        for (const pid of this.viewers((p) => nearRoom(p.pos, pos))) this.hidePowerup(pid, index);
         this.recorder?.event(message('powerupPicked', { id: index }));
       },
       deathbringerExploded: (team, pos, frame) =>
@@ -542,6 +551,7 @@ export class Room {
         this.recorder?.event(message('roomSound', { sample: msg.sample, roomX: pl.pos.roomX, roomY: pl.pos.roomY }));
       },
     });
+    this.sim.attackTapBufferFrames = ATTACK_TAP_BUFFER_FRAMES; // toque de tiro na recarga (OG-567, D-102)
     this.colors = new ColorPool(this.sim.rng);
     this.console = this.makeConsole();
     if (options.training) this.training = this.makeTraining(options.training, options.seed + 6);
@@ -2532,7 +2542,7 @@ export class Room {
     return message('powerupVisible', { id: index, kind: POWERUP_KIND[it.kind as 0], roomX: it.pos.roomX, roomY: it.pos.roomY, x: Math.trunc(it.pos.x), y: Math.trunc(it.pos.y) });
   }
 
-  /** `game_player_screen_change`: power-ups da nova sala e foguetes que ele passa a ver. */
+  /** `game_player_screen_change`: power-ups da nova sala e das vizinhas (OG-565) e foguetes que ele passa a ver. */
   private screenChanged(pid: number): void {
     const pl = this.world.players[pid];
     const client = this.clients.get(pid);
@@ -2540,10 +2550,10 @@ export class Room {
     // o que foi pego ou sumiu longe dele não chegou ao cliente: tira antes de mostrar a sala nova (OG-460)
     for (const i of client.knownItems) {
       const it = this.world.items[i];
-      if (!it?.isReal() || !it.pos.sameRoom(pl.pos)) this.hidePowerup(pid, i);
+      if (!it?.isReal() || !nearRoom(it.pos, pl.pos)) this.hidePowerup(pid, i);
     }
     this.world.items.forEach((it, i) => {
-      if (it.isReal() && it.pos.sameRoom(pl.pos)) this.showPowerup(pid, i);
+      if (it.isReal() && nearRoom(it.pos, pl.pos)) this.showPowerup(pid, i);
     });
     this.world.rockets.forEach((rk, rid) => {
       const viewers = (this.rocketViewers[rid] ??= new Set());

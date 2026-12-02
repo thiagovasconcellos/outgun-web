@@ -7,7 +7,7 @@ import { codeDefaults } from '@outgun/settings';
 import { sql, type SQL } from 'drizzle-orm';
 import type { Db } from './db/client.js';
 import { usernameKey } from './db/keys.js';
-import type { RankedFormat } from './ranking.js';
+import { MINIMUM_SCORE, type RankedFormat } from './ranking.js';
 
 type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
@@ -197,49 +197,37 @@ export async function statLeaders(
 }
 
 /**
- * Peso de cada stat principal no índice do mês (OG-358, D-67, RN-LDB-06): num CTF o objetivo
- * (capturas, devoluções, bandeira) vale 60% e o combate 40%. Somam 1.
+ * Lista geral do mês (OG-616, RN-LDB-06, D-101): o Rating dos jogadores, o mesmo do perfil e da
+ * classificação ranqueada, (pontos + 1) / (negativos + 1), entre quem tem o mínimo de pontos da
+ * temporada. Em "sempre" soma as temporadas. Com formato, o Rating daquele formato. Desempate por
+ * pontos e nome. Sem pesos nem posição por stat: a lista não depende mais dos stats individuais.
  */
-export const OVERALL_WEIGHTS: Readonly<Partial<Record<StatId, number>>> = {
-  captures: 0.25,
-  kills: 0.2,
-  flagsReturned: 0.2,
-  flagCarryingTime: 0.15,
-  kd: 0.1,
-  accuracy: 0.1,
-};
+export type OverallEntry = Omit<StatEntry, 'userId'> & { userId: string };
 
-export type OverallEntry = Omit<StatEntry, 'userId'> & {
-  userId: string;
-  /** Posição em cada stat que entra no índice. */
-  positions: Partial<Record<StatId, number>>;
-};
-
-/**
- * Lista geral do mês (OG-358, RN-LDB-06): índice de 0 a 100 = soma dos pesos × percentil em cada stat
- * principal, entre quem tem o mínimo de partidas (1º lugar = 1, último = 0; sozinho = 1). Os
- * elegíveis são os mesmos em todos os stats, porque o mínimo é o mesmo. Desempate pelo nome.
- */
 export async function overallBoard(
   db: Db | Tx,
   scope: BoardScope,
   page: { limit: number; offset: number },
   player?: string,
 ): Promise<{ total: number; entries: OverallEntry[]; me: OverallEntry | null }> {
-  const players = new Map<string, OverallEntry & { score: number }>();
-  for (const [stat, weight] of Object.entries(OVERALL_WEIGHTS) as [StatId, number][]) {
-    const { total, entries } = await statBoard(db, stat, scope, { limit: 100_000, offset: 0 });
-    for (const e of entries) {
-      const p = players.get(e.userId) ?? { ...e, value: 0, score: 0, positions: {} };
-      p.positions[stat] = e.position;
-      p.score += weight * (total <= 1 ? 1 : (total - e.position) / (total - 1));
-      players.set(e.userId, p);
-    }
-  }
-  const all = [...players.values()]
-    .map(({ score, ...p }) => ({ ...p, value: Math.round(score * 1000) / 10 }))
-    .sort((a, b) => b.value - a.value || usernameKey(a.username).localeCompare(usernameKey(b.username)))
-    .map((p, i) => ({ ...p, position: i + 1 }));
+  const table = sql.raw(scope.format ? 'format_ratings' : 'ratings');
+  const where = sql.join(
+    [...(scope.seasonId !== null ? [sql`r.season_id = ${scope.seasonId}`] : []), ...(scope.format ? [sql`r.format = ${scope.format}`] : [])],
+    sql` AND `,
+  );
+  const rows = await db.execute<OverallEntry & { username_key: string }>(sql`
+    WITH per AS (
+      SELECT r.user_id, sum(r.score) AS score, sum(r.neg) AS neg, sum(r.matches)::int AS matches
+      FROM ${table} r ${scope.seasonId !== null || scope.format ? sql`WHERE ${where}` : sql``}
+      GROUP BY r.user_id
+      HAVING sum(r.score) >= ${MINIMUM_SCORE}
+    )
+    SELECT (row_number() OVER (ORDER BY ((p.score + 1) / (p.neg + 1)) DESC, p.score DESC, u.username_key))::int AS position,
+      p.user_id AS "userId", u.username, u.clan_tag AS "clanTag", u.clan_label AS "clanLabel",
+      ((p.score + 1) / (p.neg + 1))::float8 AS value, p.matches, u.username_key
+    FROM per p JOIN users u ON u.id = p.user_id
+    ORDER BY position`);
+  const all = rows.map(({ username_key: _k, ...r }) => r);
   const key = player ? usernameKey(player) : null;
   return { total: all.length, entries: all.slice(page.offset, page.offset + page.limit), me: (key && all.find((p) => usernameKey(p.username) === key)) || null };
 }

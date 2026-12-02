@@ -133,6 +133,8 @@ export class PlayerState {
   gundir = 0;
   attack = false;
   attackOnce = false;
+  /** Quadros que um toque de tiro descartado na recarga ainda vale (OG-567, D-102). */
+  attackBuffer = 0;
   attackGunDir = 0;
   health = 100;
   energy = 100;

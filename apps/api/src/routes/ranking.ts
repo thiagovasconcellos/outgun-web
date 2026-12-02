@@ -7,7 +7,7 @@ import type { AppDeps } from '../app.js';
 import { clans, seasonChampions, seasons, type ChampionBoard } from '../db/schema.js';
 import { activeSeason, LEADERBOARD_SINCE, STAT_HALL_SINCE } from '../ranking.js';
 import { CLAN_MINIMUM_MATCHES, clanLeaderboard } from '../clan-stats.js';
-import { LEADERBOARD_MINIMUM_MATCHES, LEADERBOARD_STATS, OVERALL_WEIGHTS, overallBoard, STAT_IDS, statBoard, statLeaders, statSince, type StatId } from '../leaderboard.js';
+import { LEADERBOARD_MINIMUM_MATCHES, LEADERBOARD_STATS, overallBoard, STAT_IDS, statBoard, statLeaders, statSince, type StatId } from '../leaderboard.js';
 import { ErrorSchema, RankedFormatSchema } from './schemas.js';
 
 const Season = Type.Object({ id: Type.Integer(), name: Type.String(), startsAt: Type.String(), endsAt: Type.Union([Type.String(), Type.Null()]), active: Type.Boolean() });
@@ -49,9 +49,8 @@ const StatEntrySchema = Type.Object({
   matches: Type.Integer(),
 });
 
-const OverallEntrySchema = Type.Intersect([StatEntrySchema, Type.Object({ positions: Type.Record(Type.String(), Type.Integer()) })]);
-/** Peso de cada stat no índice do mês (OG-358). */
-const WeightsSchema = Type.Record(Type.String(), Type.Number());
+/** Lista geral do mês: `value` é o Rating (OG-616). */
+const OverallEntrySchema = StatEntrySchema;
 
 export function rankingRoutes({ database }: AppDeps): FastifyPluginAsyncTypebox {
   const { db } = database;
@@ -131,9 +130,8 @@ export function rankingRoutes({ database }: AppDeps): FastifyPluginAsyncTypebox 
             200: Type.Object({
               season: Type.Union([Type.Null(), Season]),
               minimumMatches: Type.Integer(),
-              /** Os 3 primeiros do índice do mês (OG-358). */
+              /** Os 3 primeiros da lista geral do mês, pelo Rating (OG-358, OG-616). */
               overall: Type.Array(OverallEntrySchema),
-              weights: WeightsSchema,
               stats: Type.Array(Type.Object({ stat: StatIdSchema, kind: StatKindSchema, main: Type.Boolean(), since: Since, entries: Type.Array(StatEntrySchema) })),
             }),
             404: ErrorSchema,
@@ -148,7 +146,7 @@ export function rankingRoutes({ database }: AppDeps): FastifyPluginAsyncTypebox 
         const leaders = await statLeaders(db, scope, 3);
         const main = new Map(LEADERBOARD_STATS.map((x) => [x.id, x.main]));
         const best = (await overallBoard(db, scope, { limit: 3, offset: 0 })).entries;
-        return { season, minimumMatches: LEADERBOARD_MINIMUM_MATCHES, overall: best, weights: OVERALL_WEIGHTS, stats: leaders.map((l) => ({ ...l, main: main.get(l.stat) ?? false })) };
+        return { season, minimumMatches: LEADERBOARD_MINIMUM_MATCHES, overall: best, stats: leaders.map((l) => ({ ...l, main: main.get(l.stat) ?? false })) };
       },
     );
 
@@ -157,7 +155,7 @@ export function rankingRoutes({ database }: AppDeps): FastifyPluginAsyncTypebox 
       {
         schema: {
           tags: ['ranking'],
-          summary: 'Lista geral do mês (OG-358, RN-LDB-06): índice de 0 a 100 pelos percentis nos 6 stats principais, com pesos; com `player`, a posição dele',
+          summary: 'Lista geral do mês (OG-358, RN-LDB-06): Rating dos jogadores (OG-616, D-101), o mesmo do perfil; com `player`, a posição dele',
           querystring: Type.Object({
             ...StatScope,
             player: Type.Optional(Type.String({ minLength: 1, maxLength: 32 })),
@@ -165,7 +163,7 @@ export function rankingRoutes({ database }: AppDeps): FastifyPluginAsyncTypebox 
             offset: Type.Integer({ minimum: 0, maximum: 100_000, default: 0 }),
           }),
           response: {
-            200: Type.Object({ season: Type.Union([Type.Null(), Season]), minimumMatches: Type.Integer(), weights: WeightsSchema, total: Type.Integer(), entries: Type.Array(OverallEntrySchema), me: Type.Union([Type.Null(), OverallEntrySchema]) }),
+            200: Type.Object({ season: Type.Union([Type.Null(), Season]), minimumMatches: Type.Integer(), total: Type.Integer(), entries: Type.Array(OverallEntrySchema), me: Type.Union([Type.Null(), OverallEntrySchema]) }),
             404: ErrorSchema,
           },
         },
@@ -175,7 +173,7 @@ export function rankingRoutes({ database }: AppDeps): FastifyPluginAsyncTypebox 
         const season = await scopeSeason(request.query.season, overall);
         if (season === undefined) return reply.code(404).send({ error: 'season_not_found', message: 'season not found' });
         const board = await overallBoard(db, { seasonId: season?.id ?? null, format: format ?? null }, { limit, offset }, player);
-        return { season, minimumMatches: LEADERBOARD_MINIMUM_MATCHES, weights: OVERALL_WEIGHTS, ...board };
+        return { season, minimumMatches: LEADERBOARD_MINIMUM_MATCHES, ...board };
       },
     );
 

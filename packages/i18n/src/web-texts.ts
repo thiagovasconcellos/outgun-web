@@ -1252,10 +1252,10 @@ export const WEB_TEXTS: Partial<Record<Locale, Readonly<Record<string, string>>>
     'in $1': 'em $1',
     // lista geral do mês (OG-358)
     'Overall of the month': 'Geral do mês',
-    'index from 0 to 100': 'índice de 0 a 100',
     'Best of the month': 'Melhor do mês',
-    'Each stat counts by your place among everyone with $1 matches (1st = all its weight, last = none). Weights: $2.': 'Cada estatística conta pela sua posição entre todos com $1 partidas (1º lugar = o peso inteiro, último = nada). Pesos: $2.',
-    'Index': 'Índice',
+    'The same Rating as on the profile and in the Ranked standings.': 'O mesmo Rating do perfil e da classificação Ranqueada.',
+    'You need $1 Ranked points in the period to appear.': 'Você precisa de $1 pontos Ranqueados no período para aparecer.',
+    'Nobody with the minimum Ranked points yet.': 'Ninguém com o mínimo de pontos Ranqueados ainda.',
     '$1 overall of the month': '$1 no geral do mês',
     // link da Steam na página de download (OG-359)
     'Also on Steam': 'Também na Steam',

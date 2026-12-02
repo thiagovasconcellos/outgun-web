@@ -395,7 +395,10 @@ describe('Room: power-ups pegos longe do jogador (OG-460)', () => {
     for (let i = 0; i < 30; i++) r.tick();
     const me = r.world.players[a.pid]!;
     const here = new Position(me.pos.roomX, me.pos.roomY, 100, 100);
-    const away = new Position(me.pos.roomX + 1, me.pos.roomY, 100, 100);
+    // uma sala do mapa fora das vizinhas (OG-565): 2 ou mais salas de distância
+    const width = r.world.map.rooms.length;
+    const farX = me.pos.roomX + 2 < width ? me.pos.roomX + 2 : me.pos.roomX - 2;
+    const away = new Position(farX, me.pos.roomY, 100, 100);
     const screen = (pos: Position) => {
       me.pos = pos;
       (r as unknown as { screenChanged(pid: number): void }).screenChanged(a.pid);
@@ -408,7 +411,7 @@ describe('Room: power-ups pegos longe do jogador (OG-460)', () => {
     screen(here);
     expect(a.conn.of('powerupVisible').at(-1)).toMatchObject({ id: 0, kind: 'turbo' });
     screen(away);
-    item.kind = PowerupKind.respawning; // um bot pegou enquanto ela estava na outra tela
+    item.kind = PowerupKind.unused; // um bot pegou enquanto ela estava na outra tela
     screen(here);
     // a última notícia do item 0 que chegou ao cliente é "pego"
     const last = a.conn.received.filter((m) => (m.type === 'powerupVisible' || m.type === 'powerupPicked') && m.id === 0).at(-1);
@@ -531,6 +534,20 @@ describe('RoomManager', () => {
     m.close('x');
     expect(conn.of('disconnecting')).toEqual([{ type: 'disconnecting', reason: 'shutdown', seconds: 0 }]);
     expect(conn.closed?.[0]).toBe(1001);
+  });
+
+  it('os power-ups das salas vizinhas já chegam, para não aparecerem depois da entrada (OG-565)', () => {
+    const r = room();
+    const a = join(r, 'Ana');
+    for (let i = 0; i < 30; i++) r.tick();
+    const me = r.world.players[a.pid]!;
+    for (const it of r.world.items) it.kind = PowerupKind.unused;
+    const item = r.world.items[0]!;
+    item.kind = PowerupKind.turbo;
+    item.pos = new Position(me.pos.roomX + 1, me.pos.roomY, 400, 300);
+    (r as unknown as { screenChanged(pid: number): void }).screenChanged(a.pid);
+    r.tick();
+    expect(a.conn.of('powerupVisible').at(-1)).toMatchObject({ id: 0, kind: 'turbo', roomX: me.pos.roomX + 1 });
   });
 });
 

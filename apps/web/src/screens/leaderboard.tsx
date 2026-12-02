@@ -29,14 +29,14 @@ interface SeasonRef {
   active: boolean;
 }
 
-export type OverallEntry = StatEntry & { positions: Record<string, number> };
+/** Lista geral do mês: `value` é o Rating (OG-616). */
+export type OverallEntry = StatEntry;
 
 export interface StatOverview {
   season: SeasonRef | null;
   minimumMatches: number;
-  /** Os 3 primeiros da lista geral do mês (OG-358) e o peso de cada stat nela. */
+  /** Os 3 primeiros da lista geral do mês, pelo Rating (OG-358, OG-616). */
   overall: OverallEntry[];
-  weights: Record<string, number>;
   /** `since`: primeira partida com o campo de um stat novo (RN-LDB-03); null = stat de sempre. */
   stats: { stat: string; kind: StatKind; main: boolean; since: string | null; entries: StatEntry[] }[];
 }
@@ -52,7 +52,7 @@ interface StatBoard {
   me: StatEntry | null;
 }
 
-/** Lista geral do mês (OG-358): índice de 0 a 100 pelos 6 stats principais, com pesos. */
+/** Lista geral do mês (OG-358, OG-616): o Rating dos jogadores. */
 export const OVERALL = 'overall';
 
 /** Nome de cada stat (chave em inglês, traduzida em `@outgun/i18n`). */
@@ -90,7 +90,7 @@ export const KIND_NOTES: Record<StatKind, string> = {
 
 /** Valor de um stat como aparece na tabela. */
 export function statValue(stat: string, value: number, locale: string): string {
-  if (stat === OVERALL) return value.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  if (stat === OVERALL) return value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   if (stat === 'accuracy') return `${Math.round(value * 100)}%`;
   if (stat === 'averageLifetime' || stat === 'flagCarryingTime') return clock(value);
   if (stat === 'killStreak' || stat === 'damage' || stat === 'effectiveDamage') return String(Math.round(value));
@@ -128,10 +128,10 @@ export function StatOverviewView({ scope, onPick }: { scope: URLSearchParams; on
         }
       >
         <p className="ui-muted leaderboard-kind">
-          {t('index from 0 to 100')} <Badge tone="accent">{t('Best of the month')}</Badge>
+          {t('Rating')} <Badge tone="accent">{t('Best of the month')}</Badge>
         </p>
         {b.overall.length === 0 ? (
-          <p className="ui-muted">{t('Nobody with $1 matches yet.', String(b.minimumMatches))}</p>
+          <p className="ui-muted">{t('Nobody with the minimum Ranked points yet.')}</p>
         ) : (
           <ol className="leaderboard-top">
             {b.overall.map((e) => (
@@ -204,7 +204,7 @@ export function StatDetailView({ stat, scope, me }: { stat: string; scope: URLSe
     <Panel title={`${t(STAT_LABELS[stat] ?? stat)} · ${t(KIND_NOTES[b.kind])}${sinceNote(b.since, prefs.locale, t)}`}>
       {me && (
         <p className="home-rank">
-          {b.me ? t('You: $1º of $2 ($3)', String(b.me.position), String(b.total), statValue(stat, b.me.value, prefs.locale)) : t('You need $1 Ranked matches in the period to appear.', String(b.minimumMatches))}
+          {b.me ? t('You: $1º of $2 ($3)', String(b.me.position), String(b.total), statValue(stat, b.me.value, prefs.locale)) : t('You need $1 Ranked points in the period to appear.', '100')}
         </p>
       )}
       <Table
@@ -233,7 +233,6 @@ export function StatDetailView({ stat, scope, me }: { stat: string; scope: URLSe
 
 interface OverallBoard {
   minimumMatches: number;
-  weights: Record<string, number>;
   total: number;
   entries: OverallEntry[];
   me: OverallEntry | null;
@@ -253,14 +252,12 @@ export function OverallDetailView({ scope, me }: { scope: URLSearchParams; me: s
   const board = useApi<OverallBoard>(`/leaderboard/overall?${q.toString()}`, true, 'matches');
   const b = board.data;
   if (!b) return <Status loading={b === undefined} missing={b === null} error={board.error} />;
-  const stats = Object.keys(b.weights);
-  const weights = stats.map((s) => `${t(STAT_LABELS[s] ?? s)} ${Math.round(b.weights[s]! * 100)}%`).join(' · ');
   return (
-    <Panel title={`${t('Overall of the month')} · ${t('index from 0 to 100')}`}>
-      <p className="ui-muted">{t('Each stat counts by your place among everyone with $1 matches (1st = all its weight, last = none). Weights: $2.', String(b.minimumMatches), weights)}</p>
+    <Panel title={`${t('Overall of the month')} · ${t('Rating')}`}>
+      <p className="ui-muted">{t('The same Rating as on the profile and in the Ranked standings.')}</p>
       {me && (
         <p className="home-rank">
-          {b.me ? t('You: $1º of $2 ($3)', String(b.me.position), String(b.total), statValue(OVERALL, b.me.value, prefs.locale)) : t('You need $1 Ranked matches in the period to appear.', String(b.minimumMatches))}
+          {b.me ? t('You: $1º of $2 ($3)', String(b.me.position), String(b.total), statValue(OVERALL, b.me.value, prefs.locale)) : t('You need $1 Ranked points in the period to appear.', '100')}
         </p>
       )}
       <Table
@@ -268,12 +265,11 @@ export function OverallDetailView({ scope, me }: { scope: URLSearchParams; me: s
         rows={b.entries}
         rowKey={(e) => e.username}
         onRowActivate={(e) => void navigate(`/players/${encodeURIComponent(e.username)}`)}
-        empty={t('Nobody with $1 matches yet.', String(b.minimumMatches))}
+        empty={t('Nobody with the minimum Ranked points yet.')}
         columns={[
           { key: 'pos', header: '#', cell: (e) => e.position, align: 'end' },
           { key: 'name', header: t('Player'), cell: (e) => <><ClanBadge tag={e.clanTag} /><PlayerLink name={chatName(e.username, e.clanLabel)} username={e.username} /></> },
-          { key: 'value', header: t('Index'), cell: (e) => statValue(OVERALL, e.value, prefs.locale), align: 'end' },
-          ...stats.map((s) => ({ key: s, header: t(STAT_LABELS[s] ?? s), cell: (e: OverallEntry) => (e.positions[s] ? `${e.positions[s]}º` : '—'), align: 'end' as const, hideOnPhone: true })),
+          { key: 'value', header: t('Rating'), cell: (e) => statValue(OVERALL, e.value, prefs.locale), align: 'end' },
           { key: 'matches', header: t('Matches'), cell: (e) => e.matches, align: 'end', hideOnPhone: true },
         ]}
       />

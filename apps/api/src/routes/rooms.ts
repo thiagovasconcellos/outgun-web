@@ -69,7 +69,8 @@ function summary(r: typeof rooms.$inferSelect, region: string | null, now: numbe
     online,
     persistent: r.persistent,
     region: region ?? null,
-    spectateUrl: online && r.wsUrl ? `${r.wsUrl}/spectate` : null,
+    // treino não alimenta espectadores (OG-498): sem link, a tela não abre preta (OG-614, issue #60)
+    spectateUrl: online && r.wsUrl && !r.training ? `${r.wsUrl}/spectate` : null,
     format: r.format,
     bestOf: isSeriesBestOf(r.bestOf) ? r.bestOf : null,
     // fora do ar a sala de lobby ainda não abriu: está no lobby
@@ -289,7 +290,9 @@ export function roomRoutes({ config, database }: AppDeps, { sessions, rateLimit 
           const outside = rotation && body.maps ? body.maps.filter((m) => !rotation.includes(m)) : [];
           if (outside.length > 0) return reply.code(422).send({ error: 'map_not_in_rotation', message: `not in the casual rotation: ${outside.join(', ')}` });
         }
-        if (!(await rateLimit.allow(`create-room:${user.id}`, config.limits.roomsPerHourPerUser, HOUR))) {
+        // sala de treino não gasta o limite por hora: já é uma por conta (RN-TRN-06) e recriar o treino
+        // de mira é o uso normal; o limite só cabe às salas de jogo (OG-615, issue #61)
+        if (!training && !(await rateLimit.allow(`create-room:${user.id}`, config.limits.roomsPerHourPerUser, HOUR))) {
           return reply.code(429).send({ error: 'rate_limited', message: 'too many rooms, try later' });
         }
         const servers = await onlineServers(db);

@@ -76,4 +76,22 @@ describe.skipIf(!pgAdminUrl)('sala de treino (OG-492)', () => {
     // sala comum não conta para o limite
     expect((await create({ name: 'Comum' })).statusCode).toBe(201);
   });
+
+  it('recriar o treino não gasta o limite de salas por hora (OG-615, issue #61)', async () => {
+    const limit = loadConfig({}).limits.roomsPerHourPerUser;
+    await t.db.delete(rooms).where(eq(rooms.name, 'Treino'));
+    for (let i = 0; i < limit + 3; i++) {
+      const res = await create({ maps: ['pari2'], training: training('attack') });
+      expect(res.statusCode).toBe(201);
+    }
+  });
+
+  it('sala de treino não oferece "Assistir": sem spectateUrl (OG-614, issue #60)', async () => {
+    await t.db.delete(rooms).where(eq(rooms.name, 'Treino'));
+    const id = (await create({ maps: ['pari2'], training: training('attack') })).json().room.id as string;
+    await t.db.update(rooms).set({ lastHeartbeatAt: new Date(), wsUrl: 'ws://127.0.0.1:1/rooms/x' }).where(eq(rooms.id, id));
+    const res = await app.inject({ method: 'GET', url: `/rooms/${id}`, headers: { origin: ORIGIN, cookie } });
+    const body = res.json();
+    expect(body.room.spectateUrl).toBeNull();
+  });
 });
