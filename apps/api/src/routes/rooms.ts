@@ -289,7 +289,9 @@ export function roomRoutes({ config, database }: AppDeps, { sessions, rateLimit 
           const outside = rotation && body.maps ? body.maps.filter((m) => !rotation.includes(m)) : [];
           if (outside.length > 0) return reply.code(422).send({ error: 'map_not_in_rotation', message: `not in the casual rotation: ${outside.join(', ')}` });
         }
-        if (!(await rateLimit.allow(`create-room:${user.id}`, config.limits.roomsPerHourPerUser, HOUR))) {
+        // sala de treino não gasta o limite por hora: já é uma por conta (RN-TRN-06) e recriar o treino
+        // de mira é o uso normal; o limite só cabe às salas de jogo (OG-615, issue #61)
+        if (!training && !(await rateLimit.allow(`create-room:${user.id}`, config.limits.roomsPerHourPerUser, HOUR))) {
           return reply.code(429).send({ error: 'rate_limited', message: 'too many rooms, try later' });
         }
         const servers = await onlineServers(db);

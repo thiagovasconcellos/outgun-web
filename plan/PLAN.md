@@ -638,6 +638,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | S64 | v2: servidor da comunidade na Alemanha (D-97) — servidor só Casual marcado na API, registro de satélite que não confia na máquina, coluna Região nas listas de salas | OG-597, OG-598, OG-599 | |
 | S65 | v2: rodada de correções (issues #49–#55 do GitHub: F8, app Steam no Linux, Jogar agora com tela preta, sala que fecha ao sair, soco depois do pause, killing spree entre partidas) | OG-602 (cancelado, D-98), OG-603, OG-604, OG-605, OG-606, OG-607, OG-608, OG-609 | |
 | S66 | v2: segurança — verificação de e-mail no cadastro (D-99; levantamento de 2026-11-11) | OG-610 | |
+| S68 | v2: rodada de correções (issues do GitHub) | OG-614, OG-615, OG-616 | |
 
 > Duração total estimada: **13 sprints (~26 semanas)**. Replanejar após S2 com a velocidade real.
 
@@ -1102,6 +1103,9 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-611](cards/OG-611-protecao-contra-ddos-na-borda.md) | Proteção contra DDoS na frente do beta | E7 | 5 | Should | — | — | Backlog |
 | [OG-612](cards/OG-612-mudar-formato-e-serie-dentro-do-lobby-ranked.md) | Mudar formato e série dentro do lobby Ranked | E5 | 8 | Should | — | — | Concluído |
 | [OG-613](cards/OG-613-warmup-de-30s-antes-da-partida-ranked.md) | Warmup de 30 s antes de cada partida Ranked | E5 | 5 | Should | — | — | Concluído |
+| [OG-614](cards/OG-614-tela-preta-ao-tentar-assistir-treino.md) | Tela preta ao tentar assistir treino (issue #60) | E9 | 2 | Must | S68 | — | Backlog |
+| [OG-615](cards/OG-615-fui-criar-treino-mira-e-apareceu.md) | Fui criar treino mira e apareceu "salas demais", mas só tinha a principal sala (issue #61) | E11 | 2 | Must | S68 | — | Em revisão |
+| [OG-616](cards/OG-616-substituir-o-atual-indice-geral-de.md) | Substituir o atual índice geral de 0 a 100 pelo Rating dos jogadores. (issue #66) | E9 | 2 | Should | S68 | — | Backlog |
 
 **Total:** 448 cards, 1415 pontos — v1: 69 cards, 295 pts (OG-048 quebrado em OG-050 a OG-054, seus 13 pts saem da soma; OG-105 quebrado na S12 em OG-106 a OG-109 e reestimado em 3 pts); v2: 379 cards, 1120 pts (OG-602 cancelado, 3 pts fora da soma; OG-210, OG-216, OG-205 e OG-459 cancelados, 14 pts fora da soma; OG-356 quebrado em OG-362 a OG-364, seus 8 pts saem da soma).
 
