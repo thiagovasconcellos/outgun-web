@@ -7,7 +7,7 @@
 | Prioridade | Should |
 | Estimativa | 2 pts (provisória, estimar no refinamento) |
 | Sprint | S68 |
-| Status | Backlog |
+| Status | Em revisão |
 | Dependências | — |
 | Issue | [#66](https://github.com/thiagovasconcellos/outgun-web/issues/66) |
 | Regras de negócio | — |
@@ -31,8 +31,8 @@ A coexistência de dois sistemas de classificação geral dificulta a compreens�
 - Corrigir a causa; teste que reproduz o caso.
 
 ## Critérios de aceite
-- [ ] O caso da issue não acontece mais (teste).
+- [x] O caso da issue não acontece mais (teste).
 - [ ] PO confere.
 
 ## Notas de implementação
-(preenchido durante a execução)
+D-101 (PO, 2026-12-02): "Geral do mês", "Melhor do mês", número 1, medalhas e Hall da Fama usam o Rating (`overallBoard` lê `ratings`/`format_ratings`; mínimo = `MINIMUM_SCORE`). Resposta da API sem `weights` e sem `positions`; textos novos no i18n. Teste reescrito em `leaderboard-stats.test.ts` (Docker, no fechamento). Estimativa real maior que os 2 pts provisórios.

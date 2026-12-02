@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Leaderboard de atributos (OG-352, RN-LDB): forma de ranquear de cada stat, mínimo de partidas,
 // filtros de temporada e formato, e o que fica fora (Casual, bots, abates em bot).
+import { eq } from 'drizzle-orm';
 import { signInternalRequest } from '@outgun/tickets';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, type App } from '../app.js';
 import { loadConfig } from '../config.js';
 import { usernameKey } from '../db/keys.js';
 import { migrateUp } from '../db/migrate.js';
-import { rooms, users } from '../db/schema.js';
+import { ratings, rooms, seasons, users } from '../db/schema.js';
 import { seed } from '../db/seed.js';
 import { RANKED_ROCKET_DAMAGE } from '../leaderboard.js';
 import { MemoryMailer } from '../mail/mailer.js';
@@ -86,14 +87,18 @@ describe.skipIf(!pgAdminUrl)('leaderboard de atributos (OG-352)', () => {
     expect((await board('kills', 'player=Caio')).me).toBeNull();
   });
 
-  it('lista geral do mês (OG-358): pesos × percentil nos 6 stats principais', async () => {
-    // 2 elegíveis: 1º lugar = 1, 2º = 0. Ana lidera capturas (empate em 0, pelo nome) e tempo com
-    // bandeira: 25% + 15%; Bia lidera abates, devoluções, K/D e precisão: 20% + 20% + 10% + 10%
+  it('lista geral do mês (OG-616): o Rating, (pontos + 1) / (negativos + 1), de quem tem o mínimo de pontos', async () => {
+    const [season] = await t.db.select({ id: seasons.id }).from(seasons).where(eq(seasons.active, true));
+    // Ana 199/99 = 2; Bia 299/99 = 3; Caio abaixo do mínimo de pontos (99): fora
+    await t.db.insert(ratings).values([
+      { userId: ids.Ana!, seasonId: season!.id, score: 199, neg: 99, matches: 12 },
+      { userId: ids.Bia!, seasonId: season!.id, score: 299, neg: 99, matches: 9 },
+      { userId: ids.Caio!, seasonId: season!.id, score: 99, neg: 0, matches: 4 },
+    ]);
     const r = (await app.inject('/leaderboard/overall?player=Ana')).json();
-    expect(r.entries.map((e: { username: string; value: number }) => [e.username, e.value])).toEqual([['Bia', 60], ['Ana', 40]]);
-    expect(r.entries[0].positions).toMatchObject({ kills: 1, captures: 2, flagsReturned: 1, kd: 1, accuracy: 1, flagCarryingTime: 2 });
-    expect(r.me).toMatchObject({ username: 'Ana', position: 2 });
-    expect(Object.values(r.weights as Record<string, number>).reduce((a, b) => a + b, 0)).toBeCloseTo(1);
+    expect(r.entries.map((e: { username: string; value: number }) => [e.username, e.value])).toEqual([['Bia', 3], ['Ana', 2]]);
+    expect(r.me).toMatchObject({ username: 'Ana', position: 2, matches: 12 });
+    expect(r.weights).toBeUndefined();
     expect((await app.inject('/leaderboard/stats')).json().overall.map((e: { username: string }) => e.username)).toEqual(['Bia', 'Ana']);
   });
 

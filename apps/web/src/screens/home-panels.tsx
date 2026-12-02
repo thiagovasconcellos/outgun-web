@@ -116,7 +116,7 @@ export function MonthRanking() {
   const navigate = useNavigate();
   const board = usePolled<StatOverview>('/leaderboard/stats', POLL_MS, 'matches');
   const me = usePolled<{ skill: { value: number; calibrating: boolean } | null }>(user ? `/players/${encodeURIComponent(user.username)}` : null, POLL_MS, 'matches');
-  // melhor do mês (índice geral, OG-358) e o líder de cada stat principal
+  // melhor do mês (lista geral pelo Rating, OG-358/OG-616) e o líder de cada stat principal
   const leaders = [{ stat: OVERALL, top: board?.overall[0] }, ...(board?.stats ?? []).filter((s) => s.main).map((s) => ({ stat: s.stat, top: s.entries[0] }))];
   return (
     <Panel title={board?.season ? t('Leaderboard: $1', board.season.name) : t('Leaderboard')} actions={<Link to="/ranking">{t('Full leaderboard')}</Link>}>

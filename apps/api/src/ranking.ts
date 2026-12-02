@@ -136,7 +136,7 @@ async function snapshotStatChampions(tx: Tx, seasonId: number): Promise<void> {
 async function insertStatChampions(tx: Tx, seasonId: number): Promise<void> {
   const scope = { seasonId, format: null };
   const leaders = await statLeaders(tx, scope, 3, (s) => s.main);
-  // melhor do mês (OG-358): os 3 primeiros do índice geral, no quadro "stat:overall"
+  // melhor do mês (OG-358): os 3 primeiros da lista geral (Rating, OG-616), no quadro "stat:overall"
   const best = (await overallBoard(tx, scope, { limit: 3, offset: 0 })).entries;
   const rows = best.map((e) => ({ seasonId, board: 'stat:overall' as ChampionBoard, position: e.position, userId: e.userId, name: e.username, value: e.value }));
   rows.push(...leaders.flatMap((l) => l.entries.map((e) => ({ seasonId, board: `stat:${l.stat}` as const, position: e.position, userId: e.userId, name: e.username, value: e.value }))));
@@ -235,7 +235,7 @@ export async function seasonAt(db: Db | Tx, startedAt: Date): Promise<{ id: numb
 }
 
 /**
- * Pódio do "Melhor do mês" (índice geral, OG-358) da última temporada encerrada: 1..3, ou null.
+ * Pódio do "Melhor do mês" (lista geral pelo Rating, OG-358/OG-616) da última temporada encerrada: 1..3, ou null.
  * Vale durante a temporada seguinte (OG-411: cor da medalha; OG-410: o número 1).
  */
 export async function previousPodium(db: Db | Tx, userId: string): Promise<number | null> {
