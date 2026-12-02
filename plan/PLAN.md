@@ -1054,9 +1054,9 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-562](cards/OG-562-rascunho-testavel-em-sala-privada.md) | Rascunho testável: revisão jogável só em sala privada antes de ativar | E17 | 3 | Should | S60 | OG-553, OG-557 | Concluído |
 | [OG-563](cards/OG-563-volta-sem-prazo-no-ranked.md) | Ranked: quem saiu do jogo volta à vaga sem prazo, mesmo com o time seguindo um a menos (incidente do 5x5 de 04/11, v2.59.1) | E11 | 2 | Must | — | OG-262, OG-332 | Em revisão |
 | [OG-564](cards/OG-564-tiro-na-diagonal-sai-na-direcao-antiga.md) | Tiro na diagonal sai na direção antiga: seta e tiro chegavam fora de ordem (issue #33, v2.59.1) | E11 | 2 | Must | — | OG-371, OG-372 | Em revisão |
-| [OG-565](cards/OG-565-power-ups-atrasados-ao-entrar-na-sala.md) | Power-ups aparecem atrasados ao entrar numa sala do mapa (issue #33) | E11 | 3 | Should | — | OG-460 | Backlog |
-| [OG-566](cards/OG-566-vultos-de-jogadores-mortos.md) | "Vultos" de jogadores mortos durante a partida (issue #33) | E11 | 2 | Should | — | — | Backlog |
-| [OG-567](cards/OG-567-toque-de-tiro-durante-a-recarga.md) | Toque rápido de tiro durante a recarga se perde (issue #33; decisão do PO) | E11 | 2 | Should | — | — | Backlog |
+| [OG-565](cards/OG-565-power-ups-atrasados-ao-entrar-na-sala.md) | Power-ups aparecem atrasados ao entrar numa sala do mapa (issue #33) | E11 | 3 | Should | S68 | OG-460 | Em revisão |
+| [OG-566](cards/OG-566-vultos-de-jogadores-mortos.md) | "Vultos" de jogadores mortos durante a partida (issue #33) | E11 | 2 | Should | S68 | — | Em andamento |
+| [OG-567](cards/OG-567-toque-de-tiro-durante-a-recarga.md) | Toque rápido de tiro durante a recarga se perde (issue #33; decisão do PO) | E11 | 2 | Should | S68 | — | Em revisão |
 | [OG-568](cards/OG-568-treino-de-mira.md) | Treino de mira: 1 minuto atirando no bot preso no T4 (70 tiros, 90 % de precisão, troca de lado no sucesso) | E11 | 5 | Must | S60 | OG-490, OG-491, OG-492, OG-498 | Concluído |
 | [OG-569](cards/OG-569-treino-de-mira-no-cliente.md) | Treino de mira no cliente: preset na sala privada e placar da tentativa | E11 | 3 | Must | S60 | OG-568 | Concluído |
 | [OG-570](cards/OG-570-cartas-modelo-de-dados.md) | Modelo de dados, catálogo compartilhado e gerações | E18 | 5 | Must | S61 | — | Concluído |
@@ -1229,6 +1229,7 @@ Como <persona>, quero <ação>, para <benefício>.
 | D-99 | **v2** — Verificação de e-mail (OG-610) | O que travar sem e-mail confirmado; o que fazer com as contas já existentes | ✅ **Decidido pelo PO em 2026-11-11:** Casual fica liberado; Ranked, OutCup, resgate de carta, clã e denúncias só com e-mail confirmado. As contas que já existem ficam como confirmadas, menos as de domínio que não recebe e-mail (hoje só `ae@ae.ae`), que veem o aviso. Proteção contra DDoS (OG-611) fica em Backlog. RN-EML-01 | PO |
 | D-100 | **v2** — Limpeza de cards antigos (OG-204, OG-357, OG-387) | Manter no Backlog / cancelar | ✅ **Decidido pelo PO em 2026-11-16:** cancelados OG-204 (painel admin no visual novo: a equipe usa o visual atual), OG-357 (balanceamento pelo rating: sem comunidade que justifique, reabrir se o Ranked tiver fila) e OG-387 (sala privada a 20 Hz: mexe na sim sem demanda, a D-74 mantém 10 Hz). Mantidos: OG-230, OG-301 e OG-327 (ainda válidos) e OG-307/310/312/314 (auditoria de segurança, a rever) | PO |
 | D-101 | **v2** — Lista geral do mês pelo Rating (OG-616, issue #66) | Manter o índice 0–100 / trocar pelo Rating | ✅ **Decidido pelo PO em 2026-12-02:** o índice de 0 a 100 (D-67) sai; a lista geral do mês (aba Ranking > Jogadores > Geral do mês, "Melhor do mês", número 1, medalhas e Hall da Fama) passa a ser o Rating (pontos + 1) / (negativos + 1), com o mesmo mínimo de pontos da classificação. Substitui a parte de pesos/percentis do D-67 | PO |
+| D-102 | **v2** — Toque de tiro na recarga (OG-567, issue #33) | Descartar / guardar 1 ou 2 frames | ✅ **Decidido pelo PO em 2026-12-02:** o toque rápido de tiro dado com a arma ainda recarregando fica guardado por 2 frames (0,2 s) e atira no primeiro frame em que a arma libera; segurar o tiro segue igual. Não muda a física (D-74), só a regra de tiro | PO |
 
 ---
 

@@ -7,7 +7,7 @@
 | Prioridade | Should |
 | Estimativa | 2 pts |
 | Sprint | — |
-| Status | Backlog |
+| Status | Em andamento |
 | Dependências | — |
 | Issue | [#33](https://github.com/thiagovasconcellos/outgun-web/issues/33) |
 | Regras de negócio | — |

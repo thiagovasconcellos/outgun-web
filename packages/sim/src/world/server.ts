@@ -17,6 +17,9 @@ import { finishMatch, type MatchResult } from './stats.js';
 import { applyPhysics, executePlayerBounce, type PhysicsCallbacks, type PhysicsContext, type PlayerHitResult } from './physics.js';
 import { CarriedFlag, DeathbringerExplosion, FlagState, newStats, PlayerState, Position, PowerupKind, type GameOverReason, type PlayerStats, type PowerupState, type RocketState, type WorldState } from './state.js';
 
+/** Quadros (10 Hz) que um toque de tiro dado durante a recarga continua valendo (OG-567, D-102). */
+export const ATTACK_TAP_BUFFER_FRAMES = 2;
+
 /** Alpha do jogador com shadow quando é revelado (atirou, foi atingido...). */
 export const MAXIMUM_SHADOW_VISIBILITY = 254;
 
@@ -1090,7 +1093,10 @@ export class ServerSim {
     if (pl.dead) return;
     const w = this.settings.world;
     const p = this.settings.powerups;
-    if ((pl.attack || pl.attackOnce) && this.frame >= pl.nextShootFrame) {
+    // toque no fim da recarga não se perde: fica guardado por ATTACK_TAP_BUFFER_FRAMES quadros (OG-567, D-102)
+    const tap = pl.attackOnce;
+    if ((pl.attack || tap || pl.attackBuffer > 0) && this.frame >= pl.nextShootFrame) {
+      pl.attackBuffer = 0;
       let shots = 1;
       pl.energy -= w.shootingEnergyBase;
       if (pl.energy < 0) pl.energy = 0;
@@ -1103,7 +1109,8 @@ export class ServerSim {
       pl.nextShootFrame = this.frame + iround((pl.energy > 0 ? w.shootIntervalWithEnergy : w.shootInterval) * 10);
       if (pl.hasShadow()) pl.visibility = MAXIMUM_SHADOW_VISIBILITY;
       this.shootRockets(pl, shots);
-    }
+    } else if (tap) pl.attackBuffer = ATTACK_TAP_BUFFER_FRAMES;
+    else if (pl.attackBuffer > 0) pl.attackBuffer--;
     pl.attackOnce = false;
 
     if (pl.deathbringerEnd < this.time) this.regenerateHealthOrEnergy(pl);
@@ -1304,6 +1311,7 @@ export class ServerSim {
     // proteção de spawn: sem tiro nem dano até lá
     pl.nextShootFrame = pl.startTakeDamageFrame = this.frame + iround(w.spawnSafeTime * 10);
     pl.attackOnce = false;
+    pl.attackBuffer = 0;
     pl.dead = false;
     pl.stats.spawnTime = time;
     pl.stats.dead = false;

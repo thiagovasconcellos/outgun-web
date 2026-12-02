@@ -229,3 +229,31 @@ describe('troca de time (movePlayer, swapPlayers)', () => {
     expect(world.players[1]!.deathbringerAttacker).toBe(10);
   });
 });
+
+describe('toque de tiro na recarga (OG-567, D-102)', () => {
+  const tapAt = (readyIn: number) => {
+    const { world, sim } = setup();
+    const pl = addPlayer(world, 0);
+    pl.nextShootFrame = world.frame + readyIn;
+    pl.attackOnce = true;
+    const shots: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const before = pl.nextShootFrame;
+      sim.postPhysics(pl);
+      if (pl.nextShootFrame !== before) shots.push(i);
+      world.frame++;
+    }
+    return shots;
+  };
+
+  it('atira no primeiro frame em que a arma libera, se isso for dentro de 2 frames', () => {
+    expect(tapAt(0)).toEqual([0]);
+    expect(tapAt(1)).toEqual([1]);
+    expect(tapAt(2)).toEqual([2]);
+  });
+
+  it('toque mais cedo que isso se perde, e só atira uma vez', () => {
+    expect(tapAt(4)).toEqual([]);
+    expect(tapAt(2).length).toBe(1);
+  });
+});

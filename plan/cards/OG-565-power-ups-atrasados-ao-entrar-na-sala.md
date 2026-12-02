@@ -6,8 +6,8 @@
 | Tipo | Bug |
 | Prioridade | Should |
 | Estimativa | 3 pts |
-| Sprint | — |
-| Status | Backlog |
+| Sprint | S68 |
+| Status | Em revisão |
 | Dependências | OG-460 |
 | Issue | [#33](https://github.com/thiagovasconcellos/outgun-web/issues/33) |
 | Regras de negócio | — |
@@ -25,4 +25,7 @@ Como jogador, quero ver os power-ups ("frigideiras") da sala assim que entro nel
 - Opção A: mandar também os power-ups das salas vizinhas (o cliente só desenha os da sala atual; custo: informação a mais para um cliente adulterado). Opção B: manter, só reduzir o atraso do envio. Decisão do PO.
 
 ## Critérios de aceite
-- [ ] Power-ups da sala nova aparecem junto com a entrada desenhada (ou com atraso medido e aceito pelo PO).
+- [x] Power-ups da sala nova aparecem junto com a entrada desenhada (ou com atraso medido e aceito pelo PO).
+
+## Notas de implementação
+Opção A (PO, 2026-12-02): o servidor manda os power-ups da sala e das 8 vizinhas (`nearRoom` em `room.ts`); o cliente já só desenha o que está na tela. Custo aceito: cliente adulterado vê power-ups das salas vizinhas. Testes em `room.test.ts`; o do OG-460 passou a usar uma sala a 2+ de distância. Atraso não medido com `?lag=`.

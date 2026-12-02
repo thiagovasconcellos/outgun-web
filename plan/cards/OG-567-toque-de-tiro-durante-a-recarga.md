@@ -6,8 +6,8 @@
 | Tipo | Melhoria |
 | Prioridade | Should |
 | Estimativa | 2 pts |
-| Sprint | — |
-| Status | Backlog |
+| Sprint | S68 |
+| Status | Em revisão |
 | Dependências | — |
 | Issue | [#33](https://github.com/thiagovasconcellos/outgun-web/issues/33) |
 | Regras de negócio | D-74 |
@@ -22,5 +22,8 @@ Como jogador, quero que o toque no tiro não se perca quando ainda falta pouco p
 - Proposta: guardar o toque por até 1 a 2 frames e atirar assim que a arma liberar. Muda a simulação (`packages/sim`): precisa de decisão do PO (D-74 congela a física; isto é regra de tiro, não física).
 
 ## Critérios de aceite
-- [ ] Decisão do PO registrada (D-NN).
-- [ ] Toque durante o fim da recarga atira no primeiro frame possível; segurar o tiro segue igual.
+- [x] Decisão do PO registrada (D-NN).
+- [x] Toque durante o fim da recarga atira no primeiro frame possível; segurar o tiro segue igual.
+
+## Notas de implementação
+D-102 (PO): toque guardado por `ATTACK_TAP_BUFFER_FRAMES` = 2 quadros (`PlayerState.attackBuffer`, zerado no respawn). Testes em `lifecycle.test.ts`. Segurar o tiro e o intervalo de recarga não mudam.
