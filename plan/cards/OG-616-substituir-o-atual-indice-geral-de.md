@@ -7,7 +7,7 @@
 | Prioridade | Should |
 | Estimativa | 2 pts (provisória, estimar no refinamento) |
 | Sprint | S68 |
-| Status | Em revisão |
+| Status | Concluído |
 | Dependências | — |
 | Issue | [#66](https://github.com/thiagovasconcellos/outgun-web/issues/66) |
 | Regras de negócio | — |

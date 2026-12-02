@@ -1054,9 +1054,9 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-562](cards/OG-562-rascunho-testavel-em-sala-privada.md) | Rascunho testável: revisão jogável só em sala privada antes de ativar | E17 | 3 | Should | S60 | OG-553, OG-557 | Concluído |
 | [OG-563](cards/OG-563-volta-sem-prazo-no-ranked.md) | Ranked: quem saiu do jogo volta à vaga sem prazo, mesmo com o time seguindo um a menos (incidente do 5x5 de 04/11, v2.59.1) | E11 | 2 | Must | — | OG-262, OG-332 | Em revisão |
 | [OG-564](cards/OG-564-tiro-na-diagonal-sai-na-direcao-antiga.md) | Tiro na diagonal sai na direção antiga: seta e tiro chegavam fora de ordem (issue #33, v2.59.1) | E11 | 2 | Must | — | OG-371, OG-372 | Em revisão |
-| [OG-565](cards/OG-565-power-ups-atrasados-ao-entrar-na-sala.md) | Power-ups aparecem atrasados ao entrar numa sala do mapa (issue #33) | E11 | 3 | Should | S68 | OG-460 | Em revisão |
+| [OG-565](cards/OG-565-power-ups-atrasados-ao-entrar-na-sala.md) | Power-ups aparecem atrasados ao entrar numa sala do mapa (issue #33) | E11 | 3 | Should | S68 | OG-460 | Concluído |
 | [OG-566](cards/OG-566-vultos-de-jogadores-mortos.md) | "Vultos" de jogadores mortos durante a partida (issue #33) | E11 | 2 | Should | S68 | — | Bloqueado |
-| [OG-567](cards/OG-567-toque-de-tiro-durante-a-recarga.md) | Toque rápido de tiro durante a recarga se perde (issue #33; decisão do PO) | E11 | 2 | Should | S68 | — | Em revisão |
+| [OG-567](cards/OG-567-toque-de-tiro-durante-a-recarga.md) | Toque rápido de tiro durante a recarga se perde (issue #33; decisão do PO) | E11 | 2 | Should | S68 | — | Concluído |
 | [OG-568](cards/OG-568-treino-de-mira.md) | Treino de mira: 1 minuto atirando no bot preso no T4 (70 tiros, 90 % de precisão, troca de lado no sucesso) | E11 | 5 | Must | S60 | OG-490, OG-491, OG-492, OG-498 | Concluído |
 | [OG-569](cards/OG-569-treino-de-mira-no-cliente.md) | Treino de mira no cliente: preset na sala privada e placar da tentativa | E11 | 3 | Must | S60 | OG-568 | Concluído |
 | [OG-570](cards/OG-570-cartas-modelo-de-dados.md) | Modelo de dados, catálogo compartilhado e gerações | E18 | 5 | Must | S61 | — | Concluído |
@@ -1103,9 +1103,9 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-611](cards/OG-611-protecao-contra-ddos-na-borda.md) | Proteção contra DDoS na frente do beta | E7 | 5 | Should | — | — | Backlog |
 | [OG-612](cards/OG-612-mudar-formato-e-serie-dentro-do-lobby-ranked.md) | Mudar formato e série dentro do lobby Ranked | E5 | 8 | Should | — | — | Concluído |
 | [OG-613](cards/OG-613-warmup-de-30s-antes-da-partida-ranked.md) | Warmup de 30 s antes de cada partida Ranked | E5 | 5 | Should | — | — | Concluído |
-| [OG-614](cards/OG-614-tela-preta-ao-tentar-assistir-treino.md) | Tela preta ao tentar assistir treino (issue #60) | E9 | 2 | Must | S68 | — | Em revisão |
-| [OG-615](cards/OG-615-fui-criar-treino-mira-e-apareceu.md) | Fui criar treino mira e apareceu "salas demais", mas só tinha a principal sala (issue #61) | E11 | 2 | Must | S68 | — | Em revisão |
-| [OG-616](cards/OG-616-substituir-o-atual-indice-geral-de.md) | Substituir o atual índice geral de 0 a 100 pelo Rating dos jogadores. (issue #66) | E9 | 2 | Should | S68 | — | Em revisão |
+| [OG-614](cards/OG-614-tela-preta-ao-tentar-assistir-treino.md) | Tela preta ao tentar assistir treino (issue #60) | E9 | 2 | Must | S68 | — | Concluído |
+| [OG-615](cards/OG-615-fui-criar-treino-mira-e-apareceu.md) | Fui criar treino mira e apareceu "salas demais", mas só tinha a principal sala (issue #61) | E11 | 2 | Must | S68 | — | Concluído |
+| [OG-616](cards/OG-616-substituir-o-atual-indice-geral-de.md) | Substituir o atual índice geral de 0 a 100 pelo Rating dos jogadores. (issue #66) | E9 | 2 | Should | S68 | — | Concluído |
 
 **Total:** 448 cards, 1415 pontos — v1: 69 cards, 295 pts (OG-048 quebrado em OG-050 a OG-054, seus 13 pts saem da soma; OG-105 quebrado na S12 em OG-106 a OG-109 e reestimado em 3 pts); v2: 379 cards, 1120 pts (OG-602 cancelado, 3 pts fora da soma; OG-210, OG-216, OG-205 e OG-459 cancelados, 14 pts fora da soma; OG-356 quebrado em OG-362 a OG-364, seus 8 pts saem da soma).
 

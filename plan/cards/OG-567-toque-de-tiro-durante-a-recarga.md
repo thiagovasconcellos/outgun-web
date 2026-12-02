@@ -7,7 +7,7 @@
 | Prioridade | Should |
 | Estimativa | 2 pts |
 | Sprint | S68 |
-| Status | Em revisão |
+| Status | Concluído |
 | Dependências | — |
 | Issue | [#33](https://github.com/thiagovasconcellos/outgun-web/issues/33) |
 | Regras de negócio | D-74 |
