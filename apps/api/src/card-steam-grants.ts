@@ -52,7 +52,13 @@ export async function queueSteamGrants(tx: Db | Tx, userId: string, cardIds?: re
 }
 
 /** Um passo do relógio: entrega até `limit` pendentes vencidas. */
-export async function deliverSteamGrants(db: Db, steam: SteamApi | null, now = new Date(), limit = 20): Promise<{ done: number; failed: number }> {
+export async function deliverSteamGrants(
+  db: Db,
+  steam: SteamApi | null,
+  now = new Date(),
+  limit = 20,
+  log?: { warn: (obj: object, msg: string) => void },
+): Promise<{ done: number; failed: number }> {
   if (!steam) return { done: 0, failed: 0 };
   await requeueFailed(db, now, lte(cardSteamGrants.nextAt, now));
   const due = await db
@@ -71,6 +77,8 @@ export async function deliverSteamGrants(db: Db, steam: SteamApi | null, now = n
       done++;
     } catch (e) {
       const attempts = g.attempts + 1;
+      // a causa fica no log (OG-617): sem isso só o banco sabia por que uma carta não chegou à Steam
+      log?.warn({ userId: g.userId, cardId: g.cardId, itemDef: cardItemDef(g.cardId), attempts, err: String(e) }, 'entrega de carta na Steam falhou');
       // 1, 2, 4, 8... minutos, até 8 tentativas
       const exhausted = attempts >= MAX_ATTEMPTS;
       const next = new Date(now.getTime() + (exhausted ? FAILED_REST_MS : 60_000 * 2 ** Math.min(attempts - 1, 10)));

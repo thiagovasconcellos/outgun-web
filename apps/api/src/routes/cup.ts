@@ -670,15 +670,27 @@ export function cupRoutes({ database, config }: AppDeps, { sessions, mailer }: S
         if (!m.duoA || !m.duoB || !['walkover', 'double_walkover', 'done'].includes(m.status) || m.resolution === 'series' || m.resolution === 'tiebreak') {
           return reply.code(409).send({ error: 'not_reopenable', message: 'only walkovers and admin results can be undone' });
         }
-        const last = m.round >= (cup.rounds ?? 0) - 1;
-        const [next] = last
-          ? []
-          : await db.select().from(cupMatches).where(and(eq(cupMatches.cupId, cup.id), eq(cupMatches.round, m.round + 1), eq(cupMatches.slot, Math.floor(m.slot / 2))));
-        if (next && (!['pending', 'open'].includes(next.status) || next.scheduledAt || next.proposedAt)) return reply.code(409).send({ error: 'next_started', message: 'the next match already moved on' });
+        const rounds = cup.rounds ?? 0;
+        // Confrontos seguintes: o primeiro precisa estar sem resultado e sem horário; os que só
+        // foram resolvidos sozinhos pela chave (bye ou W.O. duplo sem duplas) são desfeitos junto (OG-619).
+        const chain: { from: typeof m; next: typeof m; auto: boolean }[] = [];
+        for (let cur = m; cur.round < rounds - 1; ) {
+          const [next] = await db.select().from(cupMatches).where(and(eq(cupMatches.cupId, cup.id), eq(cupMatches.round, cur.round + 1), eq(cupMatches.slot, Math.floor(cur.slot / 2))));
+          if (!next) break;
+          const auto = next.resolution === 'bye' || (next.resolution === 'double_walkover' && !next.duoA && !next.duoB);
+          if (next.scheduledAt || next.proposedAt || next.roomId || !(auto || ['pending', 'open'].includes(next.status))) return reply.code(409).send({ error: 'next_started', message: 'the next match already moved on' });
+          chain.push({ from: cur, next, auto });
+          if (!auto) break;
+          cur = next;
+        }
+        const reachedFinal = m.round >= rounds - 1 || chain.some((c) => c.auto && c.next.round >= rounds - 1);
         await db.transaction(async (tx) => {
           await tx.update(cupMatches).set({ status: 'open', winnerDuo: null, resolution: null, scoreA: null, scoreB: null, remindedAt: null, updatedAt: new Date() }).where(eq(cupMatches.id, m.id));
-          if (next) await tx.update(cupMatches).set(m.slot % 2 === 0 ? { duoA: null, status: 'pending' } : { duoB: null, status: 'pending' }).where(eq(cupMatches.id, next.id));
-          if (last) await tx.update(cups).set({ status: 'running', championDuoId: null, runnerUpDuoId: null }).where(eq(cups.id, cup.id));
+          for (const c of chain) {
+            const slot = c.from.slot % 2 === 0 ? { duoA: null } : { duoB: null };
+            await tx.update(cupMatches).set({ ...slot, status: 'pending', ...(c.auto ? { winnerDuo: null, resolution: null } : {}), updatedAt: new Date() }).where(eq(cupMatches.id, c.next.id));
+          }
+          if (reachedFinal) await tx.update(cups).set({ status: 'running', championDuoId: null, runnerUpDuoId: null }).where(eq(cups.id, cup.id));
         });
         await audit(user, 'cup_reopen', request.body.reason, { edition: cup.edition, match: m.id });
         liveBus.publish('cup');
