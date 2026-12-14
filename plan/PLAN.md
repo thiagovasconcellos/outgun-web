@@ -1108,8 +1108,8 @@ Como <persona>, quero <ação>, para <benefício>.
 | [OG-615](cards/OG-615-fui-criar-treino-mira-e-apareceu.md) | Fui criar treino mira e apareceu "salas demais", mas só tinha a principal sala (issue #61) | E11 | 2 | Must | S68 | — | Concluído |
 | [OG-616](cards/OG-616-substituir-o-atual-indice-geral-de.md) | Substituir o atual índice geral de 0 a 100 pelo Rating dos jogadores. (issue #66) | E9 | 2 | Should | S68 | — | Concluído |
 | [OG-617](cards/OG-617-algumas-cartas-nao-estao-indo-para.md) | Algumas cartas não estão indo para inventário Steam (issue #77) | E7 | 2 | Could | S69 | — | Em andamento |
-| [OG-618](cards/OG-618-linkar-aviso-de-carta-a-ser.md) | Linkar aviso de carta a ser claimada (issue #78) | E9 | 2 | Should | S69 | — | Em revisão |
-| [OG-619](cards/OG-619-nao-e-possivel-desfazer-resultado-da.md) | Não é possível desfazer resultado da OutCup (issue #79) | E8 | 2 | Should | S69 | — | Em revisão |
+| [OG-618](cards/OG-618-linkar-aviso-de-carta-a-ser.md) | Linkar aviso de carta a ser claimada (issue #78) | E9 | 2 | Should | S69 | — | Concluído |
+| [OG-619](cards/OG-619-nao-e-possivel-desfazer-resultado-da.md) | Não é possível desfazer resultado da OutCup (issue #79) | E8 | 2 | Should | S69 | — | Concluído |
 
 **Total:** 448 cards, 1415 pontos — v1: 69 cards, 295 pts (OG-048 quebrado em OG-050 a OG-054, seus 13 pts saem da soma; OG-105 quebrado na S12 em OG-106 a OG-109 e reestimado em 3 pts); v2: 379 cards, 1120 pts (OG-602 cancelado, 3 pts fora da soma; OG-210, OG-216, OG-205 e OG-459 cancelados, 14 pts fora da soma; OG-356 quebrado em OG-362 a OG-364, seus 8 pts saem da soma).
 
