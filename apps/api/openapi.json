@@ -17097,7 +17097,7 @@
     },
     "/admin/cups/matches/{id}/result": {
       "post": {
-        "summary": "Dar o resultado de um confronto (vencedor a ou b; nenhum = as duas fora)",
+        "summary": "Dar o resultado de um confronto (vencedor a ou b; nenhum = as duas fora), com o placar da série se foi jogado em outra sala",
         "tags": [
           "outcup"
         ],
@@ -17130,6 +17130,16 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "scoreA": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
+                  },
+                  "scoreB": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 5
                   },
                   "reason": {
                     "type": "string",

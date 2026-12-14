@@ -4,7 +4,7 @@
 // Marcos novos de uma partida (OG-394) chegam pelo mesmo caminho, fora da partida (só no Shell).
 import { MILESTONES, type Bilingual } from '@outgun/content';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAccount } from './account.js';
 import { api } from './api.js';
 import { desktopBridge, syncSteamAchievements } from './install.js';
@@ -177,9 +177,17 @@ export function NotificationsProvider({ children }: { readonly children: ReactNo
         toast(notificationText(n, t, prefs.locale), 'accent');
         syncSteamAchievements(n.data.milestones ?? []);
         markRead(n.id);
-      } else toast(notificationText(n, t, prefs.locale), 'accent', { sticky: true, onClose: () => markRead(n.id) });
+      } else {
+        // o aviso leva ao mesmo lugar que a notificação no sino (OG-618: carta a resgatar → /cartas/resgatar)
+        const message = (
+          <Link to={notificationPath(n, user?.username)} onClick={() => markRead(n.id)}>
+            {notificationText(n, t, prefs.locale)}
+          </Link>
+        );
+        toast(message, 'accent', { sticky: true, onClose: () => markRead(n.id) });
+      }
     }
-  }, [state.items, t, prefs.locale, toast, markRead]);
+  }, [state.items, t, prefs.locale, toast, markRead, user?.username]);
 
   return <NotificationsContext value={{ ...state, markRead, markAll }}>{children}</NotificationsContext>;
 }

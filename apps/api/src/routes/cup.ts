@@ -10,7 +10,7 @@ import { EMAIL_NOT_VERIFIED, emailBlocked, type SessionUser } from '../auth/sess
 import type { Db } from '../db/client.js';
 import { usernameKey } from '../db/keys.js';
 import { adminActions, cupAvailability, cupDuos, cupEntries, cupMatches, cups, matches, rankedSeries, rooms, users } from '../db/schema.js';
-import { createCup, CUP_PROPOSE_LEAD_MS, CupOutbox, deliver, duoName, platformBanned, resolveMatch } from '../cup.js';
+import { createCup, CUP_PROPOSE_LEAD_MS, CupOutbox, deliver, duoName, platformBanned, resolveMatch, revokeCupMilestones } from '../cup.js';
 import { liveBus } from '../live.js';
 import { hasRole } from './admin.js';
 import { ErrorSchema } from './schemas.js';
@@ -537,9 +537,9 @@ export function cupRoutes({ database, config }: AppDeps, { sessions, mailer }: S
       {
         schema: {
           tags: ['outcup'],
-          summary: 'Dar o resultado de um confronto (vencedor a ou b; nenhum = as duas fora)',
+          summary: 'Dar o resultado de um confronto (vencedor a ou b; nenhum = as duas fora), com o placar da série se foi jogado em outra sala',
           params: MatchParams,
-          body: Type.Object({ winner: Type.Union([Type.Literal('a'), Type.Literal('b'), Type.Null()]), reason: Reason }),
+          body: Type.Object({ winner: Type.Union([Type.Literal('a'), Type.Literal('b'), Type.Null()]), scoreA: Type.Optional(Type.Integer({ minimum: 0, maximum: 5 })), scoreB: Type.Optional(Type.Integer({ minimum: 0, maximum: 5 })), reason: Reason }),
           response: { 200: MatchDetail, ...adminMatchErrors },
         },
       },
@@ -552,9 +552,9 @@ export function cupRoutes({ database, config }: AppDeps, { sessions, mailer }: S
         if (!m.duoA || !m.duoB || ['done', 'walkover', 'double_walkover', 'bye', 'pending'].includes(m.status)) return reply.code(409).send({ error: 'match_closed', message: 'this match has no result to give' });
         const w = request.body.winner;
         await withOutbox((outbox) =>
-          db.transaction((tx) => resolveMatch(tx, cup, m, w === null ? { winner: null, resolution: 'double_walkover' } : { winner: w === 'a' ? m.duoA : m.duoB, resolution: 'admin' }, outbox)),
+          db.transaction((tx) => resolveMatch(tx, cup, m, w === null ? { winner: null, resolution: 'double_walkover' } : { winner: w === 'a' ? m.duoA : m.duoB, resolution: 'admin', scoreA: request.body.scoreA ?? null, scoreB: request.body.scoreB ?? null }, outbox)),
         );
-        await audit(user, 'cup_result', request.body.reason, { edition: cup.edition, match: m.id, winner: w });
+        await audit(user, 'cup_result', request.body.reason, { edition: cup.edition, match: m.id, winner: w, scoreA: request.body.scoreA, scoreB: request.body.scoreB });
         return detail((await loadMatch(m.id, user))!, user);
       },
     );
@@ -580,8 +580,9 @@ export function cupRoutes({ database, config }: AppDeps, { sessions, mailer }: S
         const started = m.roomId ? await db.select({ id: rankedSeries.id }).from(rankedSeries).where(eq(rankedSeries.roomId, m.roomId)).limit(1) : [];
         if (started.length > 0) return reply.code(409).send({ error: 'series_started', message: 'the series already started' });
         const at = request.body.at ? new Date(request.body.at) : null;
-        const windowEnd = request.body.windowEnd ? new Date(request.body.windowEnd) : m.windowEnd;
-        if (at && (at <= new Date() || at >= windowEnd)) return reply.code(422).send({ error: 'invalid_time', message: 'the new time must be in the future and inside the window' });
+        // o admin pode marcar fora do calendário da fase (OG-619): sem janela nova, ela se estende até 2 h depois do horário
+        const windowEnd = request.body.windowEnd ? new Date(request.body.windowEnd) : at && at >= m.windowEnd ? new Date(at.getTime() + 2 * 3600_000) : m.windowEnd;
+        if (at && (at <= new Date() || at >= windowEnd)) return reply.code(422).send({ error: 'invalid_time', message: 'the new time must be in the future and before the window end' });
         await withOutbox((outbox) =>
           db.transaction(async (tx) => {
             await tx
@@ -670,15 +671,31 @@ export function cupRoutes({ database, config }: AppDeps, { sessions, mailer }: S
         if (!m.duoA || !m.duoB || !['walkover', 'double_walkover', 'done'].includes(m.status) || m.resolution === 'series' || m.resolution === 'tiebreak') {
           return reply.code(409).send({ error: 'not_reopenable', message: 'only walkovers and admin results can be undone' });
         }
-        const last = m.round >= (cup.rounds ?? 0) - 1;
-        const [next] = last
-          ? []
-          : await db.select().from(cupMatches).where(and(eq(cupMatches.cupId, cup.id), eq(cupMatches.round, m.round + 1), eq(cupMatches.slot, Math.floor(m.slot / 2))));
-        if (next && (!['pending', 'open'].includes(next.status) || next.scheduledAt || next.proposedAt)) return reply.code(409).send({ error: 'next_started', message: 'the next match already moved on' });
+        const rounds = cup.rounds ?? 0;
+        // Confrontos seguintes: o primeiro precisa estar sem resultado e sem horário; os que só
+        // foram resolvidos sozinhos pela chave (bye ou W.O. duplo sem duplas) são desfeitos junto (OG-619).
+        const chain: { from: typeof m; next: typeof m; auto: boolean }[] = [];
+        for (let cur = m; cur.round < rounds - 1; ) {
+          const [next] = await db.select().from(cupMatches).where(and(eq(cupMatches.cupId, cup.id), eq(cupMatches.round, cur.round + 1), eq(cupMatches.slot, Math.floor(cur.slot / 2))));
+          if (!next) break;
+          const auto = next.resolution === 'bye' || (next.resolution === 'double_walkover' && !next.duoA && !next.duoB);
+          if (next.scheduledAt || next.proposedAt || next.roomId || !(auto || ['pending', 'open'].includes(next.status))) return reply.code(409).send({ error: 'next_started', message: 'the next match already moved on' });
+          chain.push({ from: cur, next, auto });
+          if (!auto) break;
+          cur = next;
+        }
+        const reachedFinal = m.round >= rounds - 1 || chain.some((c) => c.auto && c.next.round >= rounds - 1);
         await db.transaction(async (tx) => {
           await tx.update(cupMatches).set({ status: 'open', winnerDuo: null, resolution: null, scoreA: null, scoreB: null, remindedAt: null, updatedAt: new Date() }).where(eq(cupMatches.id, m.id));
-          if (next) await tx.update(cupMatches).set(m.slot % 2 === 0 ? { duoA: null, status: 'pending' } : { duoB: null, status: 'pending' }).where(eq(cupMatches.id, next.id));
-          if (last) await tx.update(cups).set({ status: 'running', championDuoId: null, runnerUpDuoId: null }).where(eq(cups.id, cup.id));
+          for (const c of chain) {
+            const slot = c.from.slot % 2 === 0 ? { duoA: null } : { duoB: null };
+            await tx.update(cupMatches).set({ ...slot, status: 'pending', ...(c.auto ? { winnerDuo: null, resolution: null } : {}), updatedAt: new Date() }).where(eq(cupMatches.id, c.next.id));
+          }
+          if (reachedFinal) {
+            await tx.update(cups).set({ status: 'running', championDuoId: null, runnerUpDuoId: null }).where(eq(cups.id, cup.id));
+            // os marcos dados no fechamento indevido da edição saem (voltam a ser calculados quando ela fechar de novo)
+            if (cup.status === 'finished') await revokeCupMilestones(tx, cup.id);
+          }
         });
         await audit(user, 'cup_reopen', request.body.reason, { edition: cup.edition, match: m.id });
         liveBus.publish('cup');
