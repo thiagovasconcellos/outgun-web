@@ -117,15 +117,23 @@ function MatchTools({ m, rounds, names, run }: { m: CupMatch; rounds: number; na
   const [windowEnd, setWindowEnd] = useState(toLocalInput(m.windowEnd));
   const [out, setOut] = useState('');
   const [incoming, setIncoming] = useState('');
+  const [scoreA, setScoreA] = useState('');
+  const [scoreB, setScoreB] = useState('');
+  // jogo disputado em outra sala: o placar da série vai junto com o resultado (OG-619)
+  const score = scoreA !== '' && scoreB !== '' ? { scoreA: Number(scoreA) || 0, scoreB: Number(scoreB) || 0 } : {};
   const base = `/admin/cups/matches/${m.id}`;
   return (
     <div className="admin-card">
       <p>
         <strong>{roundLabel(m.round, rounds, t)}</strong>: {names[0]} × {names[1]} · <Badge tone={m.status === 'dispute' ? 'warning' : 'neutral'}>{m.status}</Badge>
       </p>
+      <div className="ui-row">
+        <TextField label={t('Series score ($1)', names[0])} maxLength={1} value={scoreA} onChange={setScoreA} />
+        <TextField label={t('Series score ($1)', names[1])} maxLength={1} value={scoreB} onChange={setScoreB} />
+      </div>
       <p className="ui-row">
-        <Button onClick={() => run(`${base}/result`, 'POST', { winner: 'a' }, t('Result saved.'))}>{t('$1 wins', names[0])}</Button>
-        <Button onClick={() => run(`${base}/result`, 'POST', { winner: 'b' }, t('Result saved.'))}>{t('$1 wins', names[1])}</Button>
+        <Button onClick={() => run(`${base}/result`, 'POST', { winner: 'a', ...score }, t('Result saved.'))}>{t('$1 wins', names[0])}</Button>
+        <Button onClick={() => run(`${base}/result`, 'POST', { winner: 'b', ...score }, t('Result saved.'))}>{t('$1 wins', names[1])}</Button>
         <Button variant="danger" onClick={() => run(`${base}/result`, 'POST', { winner: null }, t('Result saved.'))}>
           {t('Both out')}
         </Button>

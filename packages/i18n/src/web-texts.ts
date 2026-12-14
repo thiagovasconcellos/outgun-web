@@ -1546,6 +1546,7 @@ export const WEB_TEXTS: Partial<Record<Locale, Readonly<Record<string, string>>>
     'Save dates': 'Salvar datas',
     'Result saved.': 'Resultado salvo.',
     'Both out': 'As duas fora',
+    'Series score ($1)': 'Placar da série ($1)',
     'New time': 'Novo horário',
     'Window ends': 'Fim da janela',
     'Match rescheduled.': 'Confronto remarcado.',

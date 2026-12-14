@@ -371,6 +371,20 @@ async function finishCup(tx: Tx, cup: CupRow, finalMatch: MatchRow, outbox: CupO
 }
 
 /**
+ * Tira os marcos da OutCup que a edição concedeu ao fechar (OG-619): os de `cup_*` das contas das duplas
+ * com a data do fim da edição. Marcos de outras edições (outra data) ficam. Quem já recebeu a conquista na
+ * Steam continua com ela lá: a Steam não deixa tirar.
+ */
+export async function revokeCupMilestones(tx: Q, cupId: string): Promise<number> {
+  const res = await tx.execute<{ user_id: string }>(sql`
+    DELETE FROM player_milestones pm USING cups c
+    WHERE c.id = ${cupId} AND pm.milestone LIKE 'cup\_%' AND pm.achieved_at = c.ends_at
+      AND pm.user_id IN (SELECT player1_id FROM cup_duos WHERE cup_id = c.id UNION SELECT player2_id FROM cup_duos WHERE cup_id = c.id)
+    RETURNING pm.user_id`);
+  return res.length;
+}
+
+/**
  * Marcos da OutCup (RN-CUP-13), gravados ao fim da edição (e no retroativo, sem `cupId`):
  * participação, vitória em série, final, título, bicampeonato, título invicto e virada numa série.
  */

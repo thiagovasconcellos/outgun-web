@@ -35,4 +35,5 @@ Como jogador, quero que isto deixe de acontecer: Não é possível desfazer resu
 ## Notas de implementação
 - Causa: com duplo W.O. na semifinal, a outra semifinal avançava por `bye` até a final e a copa fechava com esse campeão; `reopen` só aceitava o seguinte em `pending`/`open`, então respondia `next_started` mesmo sem ninguém ter jogado.
 - Agora o desfazer anda pela cadeia de confrontos resolvidos sozinhos pela chave (bye / W.O. duplo sem duplas), desfaz todos e, se chegou à final, a copa volta a `running` sem campeã. Segue recusando se houver horário, proposta, sala ou resultado de verdade adiante.
-- Pendente: os marcos já concedidos no fechamento indevido da OutCup de dez/2026 (campeã, participação) não são revogados pelo desfazer; revisar à mão. Sem teste novo (não rodamos a suíte por card).
+- Controle total do admin (pedido do PO, 2026-12-14): (1) desfazer um resultado que fechou a edição agora revoga os marcos `cup_*` dados no fechamento (`revokeCupMilestones`; a conquista já sincronizada na Steam não sai); (2) remarcar aceita horário fora da janela da fase, que se estende até 2 h depois; (3) o resultado do admin aceita o placar da série, para jogo disputado em outra sala (campos no painel).
+- Limite: resultado do admin tem resolução `admin`, que não conta para os marcos "vitória em série" e "invicto". Sem teste novo (não rodamos a suíte por card).
